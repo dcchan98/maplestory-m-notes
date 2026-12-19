@@ -7,7 +7,7 @@
       var dark = ["ellinia", "kerning", "arcane"];
       var name = null;
       try { name = localStorage.getItem("msm-theme"); } catch (e) {}
-      if (!name) name = matchMedia("(prefers-color-scheme: dark)").matches ? "arcane" : "maple";
+      if (!name) name = "maple";
       var root = document.documentElement;
       root.setAttribute("data-msm-theme", name);
       root.setAttribute("data-msm-scheme", dark.indexOf(name) >= 0 ? "dark" : "light");

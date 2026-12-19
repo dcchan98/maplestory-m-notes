@@ -4,8 +4,7 @@
 // The choice is saved per browser in localStorage["msm-theme"]; the head
 // script in overrides/main.html applies it before the page paints.
 window.MSM_THEMES = {
-  defaultLight: "maple",
-  defaultDark: "arcane",
+  default: "maple", // used when the reader hasn't picked one (also set in overrides/main.html)
   choices: [
     { name: "maple",   label: "Maple",   mood: "Autumn leaf, warm cream",     scheme: "light", paper: "#fbf6ee", accent: "#e0621a" },
     { name: "henesys", label: "Henesys", mood: "Meadow green, mushroom gold",  scheme: "light", paper: "#f5f9ef", accent: "#4f8f3a" },
@@ -24,7 +23,7 @@ window.MSM_THEMES = {
 
   function current() {
     const picked = document.documentElement.getAttribute("data-msm-theme");
-    return find(picked) ? picked : T.defaultLight;
+    return find(picked) ? picked : T.default;
   }
   function apply(name) {
     const theme = find(name);
