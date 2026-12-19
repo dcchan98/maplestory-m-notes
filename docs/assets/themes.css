@@ -1,0 +1,108 @@
+/* Hand-made themes. Each theme sets a few --t-* colours on <html>;
+   the block below maps them onto Material's variables.
+   Add a theme: copy a block here AND add it to MSM_THEMES in themes.js
+   (and to the dark list in overrides/main.html if it is dark). */
+
+[data-msm-theme="maple"] {
+  --t-bg: #fbf6ee; --t-ink: #2b2118; --t-header: #e0621a; --t-on-header: #fff8f0;
+  --t-link: #c2410c; --t-accent: #f59e0b; --t-code: #f3eadb; --t-footer: #3a2a1d;
+}
+[data-msm-theme="henesys"] {
+  --t-bg: #f5f9ef; --t-ink: #1f2a1a; --t-header: #4f8f3a; --t-on-header: #fbfff5;
+  --t-link: #2f7a2a; --t-accent: #d99a1e; --t-code: #e8f0dc; --t-footer: #23361c;
+}
+[data-msm-theme="orbis"] {
+  --t-bg: #f2f6fc; --t-ink: #1c2738; --t-header: #4f7fc9; --t-on-header: #f7fbff;
+  --t-link: #2d5fb0; --t-accent: #e08bb8; --t-code: #e3ebf7; --t-footer: #1d2c46;
+}
+[data-msm-theme="elnath"] {
+  --t-bg: #f4f6f8; --t-ink: #1e2730; --t-header: #5d7184; --t-on-header: #f7fafc;
+  --t-link: #2f6f98; --t-accent: #4fb0d9; --t-code: #e6ebf0; --t-footer: #26313c;
+}
+[data-msm-theme="ellinia"] {
+  --t-bg: #111a16; --t-ink: #dbe7df; --t-header: #1d3a2c; --t-on-header: #e6f5eb;
+  --t-link: #8fd6a8; --t-accent: #c9e08a; --t-code: #18251f; --t-footer: #0b120f;
+}
+[data-msm-theme="kerning"] {
+  --t-bg: #131419; --t-ink: #e4e4ea; --t-header: #1d1f29; --t-on-header: #f5c04a;
+  --t-link: #f5c04a; --t-accent: #ff6fa3; --t-code: #1c1e26; --t-footer: #0c0d11;
+}
+[data-msm-theme="arcane"] {
+  --t-bg: #120f1f; --t-ink: #e6e0f5; --t-header: #231a3d; --t-on-header: #efe9ff;
+  --t-link: #b79cff; --t-accent: #6fe3ff; --t-code: #1b1630; --t-footer: #0b0915;
+}
+
+/* Map theme colours onto Material (beats its [data-md-color-scheme] rules). */
+[data-msm-theme] [data-md-color-scheme] {
+  --md-default-bg-color: var(--t-bg);
+  --md-default-bg-color--light: color-mix(in srgb, var(--t-bg) 54%, transparent);
+  --md-default-bg-color--lighter: color-mix(in srgb, var(--t-bg) 26%, transparent);
+  --md-default-bg-color--lightest: color-mix(in srgb, var(--t-bg) 7%, transparent);
+  --md-default-fg-color: color-mix(in srgb, var(--t-ink) 90%, transparent);
+  --md-default-fg-color--light: color-mix(in srgb, var(--t-ink) 62%, transparent);
+  --md-default-fg-color--lighter: color-mix(in srgb, var(--t-ink) 34%, transparent);
+  --md-default-fg-color--lightest: color-mix(in srgb, var(--t-ink) 12%, transparent);
+  --md-primary-fg-color: var(--t-header);
+  --md-primary-fg-color--light: color-mix(in srgb, var(--t-header) 80%, white);
+  --md-primary-fg-color--dark: color-mix(in srgb, var(--t-header) 80%, black);
+  --md-primary-bg-color: var(--t-on-header);
+  --md-primary-bg-color--light: color-mix(in srgb, var(--t-on-header) 70%, transparent);
+  --md-accent-fg-color: var(--t-accent);
+  --md-accent-fg-color--transparent: color-mix(in srgb, var(--t-accent) 10%, transparent);
+  --md-accent-bg-color: var(--t-bg);
+  --md-typeset-color: var(--md-default-fg-color);
+  --md-typeset-a-color: var(--t-link);
+  --md-code-bg-color: var(--t-code);
+  --md-code-fg-color: color-mix(in srgb, var(--t-ink) 85%, transparent);
+  --md-admonition-fg-color: var(--md-default-fg-color);
+  --md-admonition-bg-color: var(--t-bg);
+  --md-typeset-table-color: color-mix(in srgb, var(--t-ink) 12%, transparent);
+  --md-typeset-table-color--light: color-mix(in srgb, var(--t-ink) 4%, transparent);
+  --md-footer-bg-color: var(--t-footer);
+  --md-footer-bg-color--dark: color-mix(in srgb, var(--t-footer) 85%, black);
+  --md-footer-fg-color: color-mix(in srgb, white 92%, transparent);
+  --md-footer-fg-color--light: color-mix(in srgb, white 70%, transparent);
+  --md-footer-fg-color--lighter: color-mix(in srgb, white 45%, transparent);
+}
+[data-msm-scheme="dark"] [data-md-color-scheme] {
+  color-scheme: dark;
+  --md-code-hl-number-color: #e6695b; --md-code-hl-special-color: #f06090;
+  --md-code-hl-function-color: #c973d9; --md-code-hl-constant-color: #9383e2;
+  --md-code-hl-keyword-color: #6791e0; --md-code-hl-string-color: #2fb170;
+  --md-typeset-kbd-color: color-mix(in srgb, var(--t-ink) 12%, transparent);
+  --md-typeset-kbd-border-color: var(--t-bg);
+  --md-shadow-z1: 0 .2rem .5rem #0000000d, 0 0 .05rem #0000001a;
+  --md-shadow-z2: 0 .2rem .5rem #00000040, 0 0 .05rem #00000040;
+  --md-shadow-z3: 0 .2rem .5rem #0006, 0 0 .05rem #00000059;
+}
+/* Kerning: gold header text needs a gold-on-dark site title too. */
+[data-msm-theme="kerning"] .md-header { border-bottom: 1px solid #f5c04a33; }
+
+/* Theme picker in the header (dojo-style dropdown). */
+.msm-themes { position: relative; }
+.msm-themes > summary { list-style: none; cursor: pointer; }
+.msm-themes > summary::-webkit-details-marker { display: none; }
+.msm-themes > summary svg { display: block; }
+.msm-themes__menu {
+  position: absolute; right: 0; top: 2.6rem; z-index: 10; width: 13.5rem; padding: .3rem;
+  background: var(--md-default-bg-color); color: var(--md-default-fg-color);
+  border: 1px solid var(--md-default-fg-color--lightest); border-radius: .5rem;
+  box-shadow: 0 .8rem 2rem rgba(0, 0, 0, .25);
+}
+.msm-themes__title {
+  font-size: .55rem; text-transform: uppercase; letter-spacing: .14em;
+  color: var(--md-default-fg-color--light); padding: .4rem .5rem .3rem;
+}
+.msm-theme-choice {
+  display: flex; gap: .5rem; align-items: center; width: 100%; padding: .4rem .5rem;
+  border: 0; border-radius: .4rem; background: transparent; color: inherit;
+  font: inherit; font-size: .7rem; text-align: left; cursor: pointer;
+}
+.msm-theme-choice:hover, .msm-theme-choice[aria-checked="true"] { background: var(--md-accent-fg-color--transparent); }
+.msm-theme-choice[aria-checked="true"]::after { content: "✓"; margin-left: auto; color: var(--md-typeset-a-color); }
+.msm-swatch {
+  flex: none; width: 1.1rem; height: 1.1rem; border-radius: 50%;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  background: var(--swatch-paper); box-shadow: inset -.35rem -.35rem 0 0 var(--swatch-accent);
+}
+.msm-mood { display: block; font-size: .6rem; color: var(--md-default-fg-color--light); }

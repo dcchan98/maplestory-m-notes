@@ -6,17 +6,12 @@ edit_uri: edit/main/docs/
 
 theme:
   name: material
+  custom_dir: overrides
+  # Colours come from our own themes (docs/assets/themes.css + themes.js).
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: deep orange
-      accent: amber
-      toggle: { icon: material/weather-night, name: Dark mode }
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      primary: deep orange
-      accent: amber
-      toggle: { icon: material/weather-sunny, name: Light mode }
+    scheme: default
+    primary: custom
+    accent: custom
   icon:
     logo: material/leaf-maple
   favicon: assets/favicon.svg
@@ -37,8 +32,10 @@ plugins:
       categories: true
 
 extra_css:
+  - assets/themes.css
   - assets/extra.css
 extra_javascript:
+  - assets/themes.js
   - assets/checklist.js
 
 markdown_extensions:

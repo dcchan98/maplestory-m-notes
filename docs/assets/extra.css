@@ -1,3 +1,90 @@
 .md-typeset .task-list-control { cursor: pointer; }
 .md-typeset .task-list-item { margin-bottom: 0.35em; }
 .md-typeset .task-list-item small { opacity: 0.7; }
+
+/* Checklist groups (collapsible blocks with a counter + "all" button). */
+.md-typeset details > summary .msm-group-tools {
+  float: right; margin-right: 1.4rem; display: inline-flex; gap: .45rem; align-items: center;
+  font-weight: 400;
+}
+.msm-count { font-size: .65rem; font-variant-numeric: tabular-nums; color: var(--md-default-fg-color--light); }
+.msm-all {
+  font: inherit; font-size: .6rem; line-height: 1; padding: .2rem .45rem; cursor: pointer;
+  border-radius: 1rem; border: 1px solid var(--md-default-fg-color--lighter);
+  background: transparent; color: var(--md-default-fg-color--light);
+}
+.msm-all:hover { color: var(--md-typeset-a-color); border-color: var(--md-typeset-a-color); }
+.md-typeset details.msm-done > summary { opacity: .65; }
+.md-typeset details.msm-done .msm-count::before { content: "✓ "; }
+
+/* Section totals next to "## Daily" / "## Weekly". */
+.msm-section-count {
+  margin-left: .5rem; padding: .1rem .5rem; border-radius: 1rem; vertical-align: middle;
+  font-size: .6rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  background: var(--md-accent-fg-color--transparent); color: var(--md-typeset-a-color);
+}
+.msm-section-count.msm-done::before { content: "✓ "; }
+.md-typeset details.msm-empty { display: none; }
+
+/* Character bar */
+.msm-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 1.2rem 0 .6rem;
+  padding: .5rem .6rem; border-radius: .6rem;
+  background: var(--md-accent-fg-color--transparent); border: 1px solid var(--md-default-fg-color--lightest);
+}
+.msm-bar__label { font-size: .6rem; text-transform: uppercase; letter-spacing: .12em; color: var(--md-default-fg-color--light); margin-right: .2rem; }
+.msm-bar__spacer { flex: 1; }
+.msm-chip {
+  display: inline-flex; align-items: center; border-radius: 1rem;
+  border: 1px solid var(--md-default-fg-color--lighter); background: var(--md-default-bg-color);
+}
+.msm-chip.is-active { border-color: var(--md-typeset-a-color); box-shadow: 0 0 0 1px var(--md-typeset-a-color) inset; }
+.msm-chip button { font: inherit; background: none; border: 0; cursor: pointer; color: inherit; }
+.msm-chip__name { font-size: .7rem; padding: .2rem .6rem; }
+.msm-chip.is-active .msm-chip__name { color: var(--md-typeset-a-color); font-weight: 700; }
+.msm-chip__x { font-size: .75rem; padding: .1rem .5rem .1rem 0; color: var(--md-default-fg-color--light) !important; }
+.msm-chip__x:hover { color: #d9534f !important; }
+.msm-btn {
+  font: inherit; font-size: .65rem; padding: .25rem .6rem; border-radius: 1rem; cursor: pointer;
+  border: 1px dashed var(--md-default-fg-color--lighter); background: transparent; color: var(--md-default-fg-color--light);
+}
+.msm-btn:hover { color: var(--md-typeset-a-color); border-color: var(--md-typeset-a-color); }
+.msm-btn--quiet { border-style: solid; }
+
+/* Skip button on items */
+.md-typeset .task-list-item { position: relative; padding-right: 1.6rem; }
+.msm-skip {
+  position: absolute; right: 0; top: .05rem; font-size: .8rem; line-height: 1; padding: .1rem .25rem;
+  background: none; border: 0; cursor: pointer; color: var(--md-default-fg-color--lighter); opacity: .5;
+}
+.md-typeset .task-list-item:hover .msm-skip, .msm-skip:focus-visible { opacity: 1; }
+.msm-skip:hover { color: var(--md-typeset-a-color); }
+@media (hover: none) { .msm-skip { opacity: .8; } }
+
+/* Skipped block */
+.md-typeset .msm-skipped {
+  margin: 1.2rem 0; padding: .3rem .8rem; border-radius: .4rem; opacity: .7;
+  border: 1px dashed var(--md-default-fg-color--lighter);
+}
+.md-typeset .msm-skipped > summary { cursor: pointer; font-size: .7rem; color: var(--md-default-fg-color--light); }
+.md-typeset .msm-skipped ul { list-style: none; margin: .4rem 0; padding: 0; }
+.md-typeset .msm-skipped li { display: flex; align-items: center; gap: .4rem; margin: .2rem 0; text-decoration: line-through; }
+.md-typeset .msm-skipped li small { flex: 1; opacity: .6; }
+.md-typeset .msm-skipped li button { text-decoration: none; }
+
+/* Finish banner */
+.msm-banner {
+  position: relative; overflow: hidden; margin: 0 0 1rem; padding: .6rem .8rem; border-radius: .6rem;
+  font-size: .75rem; border: 1px solid var(--md-typeset-a-color);
+  background: var(--md-accent-fg-color--transparent);
+}
+.msm-banner.is-all {
+  font-size: .85rem; color: var(--md-primary-bg-color); border-color: transparent;
+  background: linear-gradient(120deg, var(--md-primary-fg-color), color-mix(in srgb, var(--md-primary-fg-color) 60%, var(--md-accent-fg-color)));
+}
+.msm-banner.pop { animation: msm-pop .45s ease-out; }
+@keyframes msm-pop { 0% { transform: scale(.96); } 60% { transform: scale(1.02); } 100% { transform: scale(1); } }
+.msm-leaf { position: absolute; top: -1.2rem; pointer-events: none; animation: msm-fall 2.2s ease-in forwards; }
+@keyframes msm-fall {
+  to { transform: translateY(5rem) rotate(260deg); opacity: 0; }
+}

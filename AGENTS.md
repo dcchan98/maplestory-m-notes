@@ -77,13 +77,44 @@ Rest of the post…
 
 Useful syntax (MkDocs Material):
 
-- Checklist: `- [ ] Task` — rendered as clickable boxes saved in the browser.
-  Ticks auto-reset based on the `##` heading above them: include `Daily`,
-  `Weekly (Monday)`, `Weekly (Thursday)` or `Monthly` in the heading text.
+- Checklist: `- [ ] Task` — rendered as clickable boxes saved in the browser
+  (logic in `docs/assets/checklist.js`).
+- Checklist groups: put the list inside a collapsible block, indented 4 spaces:
+
+    ```markdown
+    ## Daily
+
+    ???+ success "Quick tasks"
+
+        - [ ] **Sweep Daily Dungeon**: 3 free tickets
+    ```
+
+  `???+` = open by default, `???` = closed. Each group gets a done/total
+  counter and an **all** button; `##` headings show the section total.
+  The type (`success`, `info`, `danger`, `abstract`…) only sets the colour.
+- Resets: a tick clears when its period rolls over. The period is read from
+  the item text, then the group title, then the `##` heading — first match of
+  `1/month`/`monthly`, `thursday`, `daily`, `monday`/`weekly`. So name groups
+  like `Bosses · Thursday reset` when they differ from their section.
+- Any page with a checklist automatically gets: a character bar (ticks and
+  skips are kept per character), a ⊘ skip button on each item with a
+  "Skipped" block + undo, a Reset button, and a finish banner. Items are
+  identified by their **bold** name, so renaming an item's bold text resets
+  its saved tick/skip state.
+- All state is in the reader's `localStorage` (keys starting `msm`). No server.
 - Callouts: `!!! tip "Title"` / `!!! warning` / `!!! note` (indent body 4 spaces).
 - Tables, `???` collapsible blocks, `=== "Tab"` content tabs.
 
 Keep it light: no custom HTML unless markdown can't do it.
+
+### Themes
+
+Readers pick a theme from the header (saved per browser, `localStorage["msm-theme"]`).
+Same pattern as the dojo skill's themes. To add one, update all three:
+
+1. `docs/assets/themes.css` — a `[data-msm-theme="name"] { --t-*: … }` block.
+2. `docs/assets/themes.js` — an entry in `MSM_THEMES.choices` (label, mood, scheme, swatch colours).
+3. `overrides/main.html` — add the name to the `dark` list if it's a dark theme.
 
 ## 3. Build & publish
 

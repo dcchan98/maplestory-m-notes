@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  <script>
+    // Apply the saved theme before paint (see docs/assets/themes.js).
+    (function () {
+      var dark = ["ellinia", "kerning", "arcane"];
+      var name = null;
+      try { name = localStorage.getItem("msm-theme"); } catch (e) {}
+      if (!name) name = matchMedia("(prefers-color-scheme: dark)").matches ? "arcane" : "maple";
+      var root = document.documentElement;
+      root.setAttribute("data-msm-theme", name);
+      root.setAttribute("data-msm-scheme", dark.indexOf(name) >= 0 ? "dark" : "light");
+    })();
+  </script>
+{% endblock %}
