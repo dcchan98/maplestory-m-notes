@@ -52,9 +52,6 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
 
 ???+ danger "Root Abyss"
 
-    !!! note "Unverified"
-        Not yet checked against the official guides. Confirm the entry limits in game.
-
     - [ ] **Pierre** <small>(1/day)</small>
     - [ ] **Von Bon** <small>(1/day)</small>
     - [ ] **Crimson Queen** <small>(1/day)</small>
@@ -90,9 +87,6 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
     - [ ] **Black Mage**: 1/month, resets on the 1st <small>(Lv. 250+, VI Quests done)</small>
 
 ???+ failure "Chaos Root Abyss · Thursday reset"
-
-    !!! note "Unverified"
-        Not yet checked against the official guides, including the reset day. Confirm in game.
 
     - [ ] **Chaos Pierre**
     - [ ] **Chaos Von Bon**
