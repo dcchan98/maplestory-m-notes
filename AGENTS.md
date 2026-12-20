@@ -120,6 +120,11 @@ Useful syntax (MkDocs Material):
   `localStorage["msm-reset-hour"]`. Unset (null) on a first visit: resets use
   device midnight and a notice above the bar asks the reader to confirm
   (OK or × saves 00:00).
+- Notes: put `<div class="msm-notes"></div>` (blank lines around it) where a
+  per-character to-do box should go. Every checklist page, the Account page
+  included, has one under a `## Notes` heading. Notes never reset and don't count
+  in totals or the timer. A page with notes but no checklist still gets the
+  character bar. Saved in `localStorage["msm-notes:<page>:<char>"]`.
 - All state is in the reader's `localStorage` (keys starting `msm`). No server.
 - Callouts: `!!! tip "Title"` / `!!! warning` / `!!! note` (indent body 4 spaces).
 - Tables, `???` collapsible blocks, `=== "Tab"` content tabs.

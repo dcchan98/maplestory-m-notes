@@ -181,3 +181,28 @@ body.msm-has-timer .md-top { margin-top: calc(var(--msm-timer-h, 2.4rem) + .4rem
 
 /* Clean post layout: no post metadata sidebar (date, category, read time) */
 .md-sidebar--post { display: none; }
+
+/* Notes: per-character free-form to-dos */
+.md-typeset .msm-notes {
+  margin: 1.2rem 0; padding: .6rem .8rem; border-radius: .6rem; font-size: .75rem;
+  border: 1px solid var(--md-default-fg-color--lightest); background: var(--md-accent-fg-color--transparent);
+}
+.msm-notes__head { display: flex; align-items: center; gap: .5rem; margin-bottom: .4rem; }
+.msm-notes__who { font-size: .6rem; text-transform: uppercase; letter-spacing: .12em; color: var(--md-default-fg-color--light); }
+.msm-notes__spacer { flex: 1; }
+.msm-notes__clear { font: inherit; font-size: .65rem; background: none; border: 0; cursor: pointer; color: var(--md-default-fg-color--light); text-decoration: underline; }
+.msm-notes__clear:hover { color: var(--md-typeset-a-color); }
+.md-typeset .msm-notes__list { list-style: none; margin: .2rem 0 .5rem; padding: 0; }
+.md-typeset .msm-notes__list li { display: flex; align-items: center; gap: .4rem; margin: .15rem 0; }
+.msm-notes__list label { flex: 1; display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+.msm-notes__list input { accent-color: var(--md-primary-fg-color); width: .85rem; height: .85rem; }
+.msm-notes__list li.is-done span { text-decoration: line-through; opacity: .5; }
+.msm-notes__x { font-size: .9rem; line-height: 1; background: none; border: 0; cursor: pointer; color: var(--md-default-fg-color--lighter); }
+.msm-notes__x:hover { color: #d9534f; }
+.msm-notes__empty { margin: .2rem 0 .5rem; color: var(--md-default-fg-color--light); font-size: .7rem; }
+.msm-notes__add { display: flex; gap: .4rem; }
+.msm-notes__input {
+  flex: 1; font: inherit; padding: .3rem .5rem; border-radius: .4rem; color: var(--md-default-fg-color);
+  background: var(--md-default-bg-color); border: 1px solid var(--md-default-fg-color--lighter);
+}
+.msm-notes__input:focus { outline: none; border-color: var(--md-typeset-a-color); }

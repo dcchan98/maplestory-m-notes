@@ -98,12 +98,114 @@
   const saveChars = (c) => store.set(CHARS_KEY, c);
   const activeChar = () => { const c = chars(); return c.list.find((x) => x.id === c.active) || c.list[0]; };
 
+  // ---------- character bar (shared by every page that uses characters) ----------
+  function renderBar(bar, onChange) {
+    const c = chars();
+    const act = activeChar();
+    bar.replaceChildren(
+      h("span", { class: "msm-bar__label" }, "Character"),
+      ...c.list.map((ch) =>
+        h("span", { class: "msm-chip" + (ch.id === act.id ? " is-active" : "") },
+          h("button", { type: "button", class: "msm-chip__name", title: `Switch to ${ch.name}`,
+            on: { click: () => { const cc = chars(); cc.active = ch.id; saveChars(cc); onChange(); } } }, ch.name),
+          c.list.length > 1
+            ? h("button", { type: "button", class: "msm-chip__x", title: `Remove ${ch.name}`, "aria-label": `Remove ${ch.name}`,
+                on: { click: () => removeChar(ch, onChange) } }, "×")
+            : null)),
+      h("button", { type: "button", class: "msm-btn", on: { click: () => addChar(onChange) } }, "+ Add"),
+    );
+  }
+  function addChar(onChange) {
+    const name = (prompt("Character name?") || "").trim().slice(0, 24);
+    if (!name) return;
+    const c = chars();
+    let id = slug(name) || "char";
+    while (c.list.some((x) => x.id === id)) id += "-2";
+    c.list.push({ id, name });
+    c.active = id;
+    saveChars(c);
+    onChange();
+  }
+  function removeChar(ch, onChange) {
+    if (!confirm(`Remove ${ch.name}? Their ticks, skips and notes are deleted.`)) return;
+    const c = chars();
+    c.list = c.list.filter((x) => x.id !== ch.id);
+    if (c.active === ch.id) c.active = c.list[0].id;
+    saveChars(c);
+    try {
+      Object.keys(localStorage).filter((k) => (k.startsWith("msm:v2:") || k.startsWith("msm-notes:")) && k.endsWith(":" + ch.id))
+        .forEach((k) => localStorage.removeItem(k));
+    } catch (e) {}
+    onChange();
+  }
+
+  // ---------- notes: free-form to-dos per character, per page ----------
+  // Placed where the page has <div class="msm-notes"></div>. Never reset, never
+  // counted in totals or the timer. Saved in localStorage["msm-notes:<page>:<char>"].
+  function notesWidget(el, page) {
+    const key = () => `msm-notes:${page}:${activeChar().id}`;
+    const load = () => store.get(key(), { items: [] });
+    const save = (n) => store.set(key(), n);
+    el.classList.add("msm-notes");
+    function render() {
+      const n = load();
+      const input = h("input", { type: "text", class: "msm-notes__input", placeholder: "Add a to-do…", maxlength: "200",
+        "aria-label": `New note for ${activeChar().name}` });
+      const add = () => {
+        const text = input.value.trim();
+        if (!text) return;
+        const nn = load();
+        nn.items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, done: false });
+        save(nn);
+        render();
+        el.querySelector(".msm-notes__input").focus();
+      };
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); add(); } });
+      const update = (fn) => { const nn = load(); fn(nn); save(nn); render(); };
+      const doneCount = n.items.filter((x) => x.done).length;
+      el.replaceChildren(
+        h("div", { class: "msm-notes__head" },
+          h("strong", {}, "📝 Notes"), h("span", { class: "msm-notes__who" }, activeChar().name),
+          h("span", { class: "msm-notes__spacer" }),
+          doneCount ? h("button", { type: "button", class: "msm-notes__clear",
+            on: { click: () => update((nn) => { nn.items = nn.items.filter((x) => !x.done); }) } }, `Clear done (${doneCount})`) : null),
+        n.items.length
+          ? h("ul", { class: "msm-notes__list" }, ...n.items.map((it) => {
+              const box = h("input", { type: "checkbox", "aria-label": `Done: ${it.text}`,
+                on: { change: () => update((nn) => { const x = nn.items.find((y) => y.id === it.id); if (x) x.done = !x.done; }) } });
+              box.checked = !!it.done;
+              return h("li", { class: it.done ? "is-done" : "" },
+                h("label", {}, box, h("span", {}, it.text)),
+                h("button", { type: "button", class: "msm-notes__x", title: "Delete", "aria-label": `Delete ${it.text}`,
+                  on: { click: () => update((nn) => { nn.items = nn.items.filter((y) => y.id !== it.id); }) } }, "×"));
+            }))
+          : h("p", { class: "msm-notes__empty" }, `Nothing yet. Jot down anything ${activeChar().name} still needs to do.`),
+        h("div", { class: "msm-notes__add" }, input,
+          h("button", { type: "button", class: "msm-btn", on: { click: add } }, "Add")),
+      );
+    }
+    return { render };
+  }
+
+  // A page with notes but no checklist (e.g. Account Checklist): just the character bar + notes.
+  function initNotesOnly(page, marker) {
+    const bar = h("div", { class: "msm-bar" });
+    marker.before(bar);
+    const notes = notesWidget(marker, page);
+    const refresh = () => { renderBar(bar, refresh); notes.render(); };
+    window.addEventListener("storage", (e) => { if (e.key && e.key.startsWith("msm")) refresh(); });
+    refresh();
+  }
+
   // ---------- page ----------
   function init() {
     const page = location.pathname;
     const article = document.querySelector("article.md-content__inner") || document.querySelector(".md-typeset");
     const boxes = [...document.querySelectorAll(".md-typeset .task-list-control input[type=checkbox]")];
-    if (!boxes.length || !article || article.querySelector(".msm-bar")) return;
+    if (!article || article.querySelector(".msm-bar")) return;
+    const marker = document.querySelector(".md-typeset .msm-notes");
+    if (!boxes.length) { if (marker) initNotesOnly(page, marker); return; }
+    const notes = marker ? notesWidget(marker, page) : null;
 
     const stateKey = () => `msm:v2:${page}:${activeChar().id}`;
     const load = () => { const s = store.get(stateKey(), {}); s.ticks = s.ticks || {}; s.miss = s.miss || {}; s.skip = s.skip || []; return s; };
@@ -384,23 +486,6 @@
         h("button", { type: "button", class: "msm-notice__x", title: "Dismiss (keep device midnight)", "aria-label": "Dismiss", on: { click: accept } }, "×"));
     }
 
-    function renderBar() {
-      const c = chars();
-      const act = activeChar();
-      bar.replaceChildren(
-        h("span", { class: "msm-bar__label" }, "Character"),
-        ...c.list.map((ch) =>
-          h("span", { class: "msm-chip" + (ch.id === act.id ? " is-active" : "") },
-            h("button", { type: "button", class: "msm-chip__name", title: `Switch to ${ch.name}`,
-              on: { click: () => { const cc = chars(); cc.active = ch.id; saveChars(cc); refresh(); } } }, ch.name),
-            c.list.length > 1
-              ? h("button", { type: "button", class: "msm-chip__x", title: `Remove ${ch.name}`, "aria-label": `Remove ${ch.name}`,
-                  on: { click: () => removeChar(ch) } }, "×")
-              : null)),
-        h("button", { type: "button", class: "msm-btn", on: { click: addChar } }, "+ Add"),
-      );
-    }
-
     // Settings modal: mode, reset time and the reset button live here.
     const dialog = h("dialog", { class: "msm-dialog", "aria-label": "Checklist settings" });
     dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); }); // click backdrop to close
@@ -461,28 +546,6 @@
           return o;
         }));
       return sel;
-    }
-    function addChar() {
-      const name = (prompt("Character name?") || "").trim().slice(0, 24);
-      if (!name) return;
-      const c = chars();
-      let id = slug(name) || "char";
-      while (c.list.some((x) => x.id === id)) id += "-2";
-      c.list.push({ id, name });
-      c.active = id;
-      saveChars(c);
-      refresh();
-    }
-    function removeChar(ch) {
-      if (!confirm(`Remove ${ch.name}? Their ticks and skips are deleted.`)) return;
-      const c = chars();
-      c.list = c.list.filter((x) => x.id !== ch.id);
-      if (c.active === ch.id) c.active = c.list[0].id;
-      saveChars(c);
-      try {
-        Object.keys(localStorage).filter((k) => k.startsWith("msm:v2:") && k.endsWith(":" + ch.id)).forEach((k) => localStorage.removeItem(k));
-      } catch (e) {}
-      refresh();
     }
     function resetTicks() {
       const assume = assumeDone();
@@ -577,7 +640,8 @@
         badge.classList.toggle("msm-done", l.length > 0 && done === l.length);
         return { name, live: l, done };
       });
-      renderBar();
+      renderBar(bar, refresh);
+      if (notes) notes.render();
       renderNotice();
       renderTimer();
       if (dialog.open) renderSettings();

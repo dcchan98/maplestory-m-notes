@@ -96,6 +96,10 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
     - [ ] **Chaos Crimson Queen**
     - [ ] **Chaos Vellum**
 
+## Notes
+
+<div class="msm-notes"></div>
+
 ---
 
 ## Sources
