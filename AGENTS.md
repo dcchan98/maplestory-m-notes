@@ -101,6 +101,9 @@ Useful syntax (MkDocs Material):
   out in place (↺ brings it back), a Reset button, and a finish banner. Items are
   identified by their **bold** name, so renaming an item's bold text resets
   its saved tick/skip state.
+- Reset timing: a **Resets at** dropdown in the bar picks the hour (device
+  time, default 00:00) when days and weeks roll over. Saved in
+  `localStorage["msm-reset-hour"]`.
 - All state is in the reader's `localStorage` (keys starting `msm`). No server.
 - Callouts: `!!! tip "Title"` / `!!! warning` / `!!! note` (indent body 4 spaces).
 - Tables, `???` collapsible blocks, `=== "Tab"` content tabs.

@@ -15,9 +15,9 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
 <!-- more -->
 
 !!! info "How resets work"
-    The official guides say resets happen at **midnight (00:00)** but don't name a time zone.
-    The boxes here reset at *your device's* midnight, so they may be a few hours off from the
-    server. Trust the in-game counters.
+    The official guides say resets happen at **midnight (00:00)** server time but don't name a time zone.
+    Set **Resets at** in the bar above the list to when your server resets in *your* time
+    (check the in-game counters once). Days and weeks roll over at that hour, and it's saved in your browser.
 
 ## Daily
 

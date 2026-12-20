@@ -35,6 +35,12 @@
 }
 .msm-bar__label { font-size: .6rem; text-transform: uppercase; letter-spacing: .12em; color: var(--md-default-fg-color--light); margin-right: .2rem; }
 .msm-bar__spacer { flex: 1; }
+.msm-reset-pick { display: inline-flex; align-items: center; gap: .3rem; }
+.msm-select {
+  font: inherit; font-size: .7rem; padding: .2rem .4rem; border-radius: .4rem; cursor: pointer;
+  color: var(--md-default-fg-color); background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lighter);
+}
 .msm-chip {
   display: inline-flex; align-items: center; border-radius: 1rem;
   border: 1px solid var(--md-default-fg-color--lighter); background: var(--md-default-bg-color);

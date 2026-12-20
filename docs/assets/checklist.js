@@ -14,18 +14,27 @@
 // Resets: a tick clears itself when its period rolls over. The period comes
 //   from the item's text, then the group title, then the "## " heading:
 //   "1/month"/"monthly" -> month, "thursday" -> week from Thu,
-//   "daily" -> day, "monday"/"weekly" -> week from Mon. Device-local midnight.
+//   "daily" -> day, "monday"/"weekly" -> week from Mon.
+// Reset time: a dropdown in the bar picks the hour (device time) when days
+//   and weeks roll over. Default 00:00. Saved in localStorage["msm-reset-hour"].
 (function () {
+  // ---------- reset time ----------
+  // The reader picks the hour (device time) when the checklist rolls over.
+  const RESET_KEY = "msm-reset-hour";
+  const resetHour = () => { try { const v = parseInt(localStorage.getItem(RESET_KEY), 10); return v >= 0 && v < 24 ? v : 0; } catch (e) { return 0; } };
+  // "Now", shifted back by the reset hour, so a new day starts at that hour.
+  const nowShifted = () => new Date(Date.now() - resetHour() * 3600000);
+
   // ---------- helpers ----------
   const pad = (n) => String(n).padStart(2, "0");
   const day = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const weekFrom = (startDow) => {
-    const d = new Date();
+    const d = nowShifted();
     d.setDate(d.getDate() - ((d.getDay() - startDow + 7) % 7));
     return day(d);
   };
   function periodFor(texts) {
-    const now = new Date();
+    const now = nowShifted();
     for (const raw of texts) {
       const t = (raw || "").toLowerCase();
       if (t.includes("1/month") || t.includes("monthly")) return "m" + now.getFullYear() + pad(now.getMonth() + 1);
@@ -92,7 +101,8 @@
       seen[id] = (seen[id] || 0) + 1;
       if (seen[id] > 1) id += "-" + seen[id];
       box.disabled = false;
-      return { box, li, group, h2, label, id, period: periodFor([li.textContent, title, h2 ? h2.textContent : ""]) };
+      const texts = [li.textContent, title, h2 ? h2.textContent : ""];
+      return { box, li, group, h2, label, id, texts, period: periodFor(texts) };
     });
 
     // Per-item skip / unskip toggle.
@@ -173,9 +183,23 @@
               : null)),
         h("button", { type: "button", class: "msm-btn", on: { click: addChar } }, "+ Add"),
         h("span", { class: "msm-bar__spacer" }),
+        h("label", { class: "msm-reset-pick", title: "When the boxes reset each day (your device's time)" },
+          h("span", { class: "msm-bar__label" }, "Resets at"),
+          resetSelect()),
         h("button", { type: "button", class: "msm-btn msm-btn--quiet", title: `Untick everything for ${act.name} on this page`,
           on: { click: resetTicks } }, "↺ Reset"),
       );
+    }
+    function resetSelect() {
+      const cur = resetHour();
+      const sel = h("select", { class: "msm-select", "aria-label": "Daily reset time",
+        on: { change: () => { try { localStorage.setItem(RESET_KEY, sel.value); } catch (e) {} refresh(); } } },
+        ...Array.from({ length: 24 }, (_, hr) => {
+          const o = h("option", { value: String(hr) }, pad(hr) + ":00");
+          if (hr === cur) o.selected = true;
+          return o;
+        }));
+      return sel;
     }
     function addChar() {
       const name = (prompt("Character name?") || "").trim().slice(0, 24);
@@ -248,6 +272,7 @@
     }
 
     function refresh(justTicked) {
+      items.forEach((it) => { it.period = periodFor(it.texts); });
       const s = load();
       items.forEach((it) => {
         const t = s.ticks[it.id];
@@ -280,6 +305,15 @@
 
     window.addEventListener("storage", (e) => { if (e.key && e.key.startsWith("msm")) refresh(); });
     refresh();
+
+    // Roll over on its own when the reset time passes with the page open.
+    let lastKey = items.map((it) => it.period).join();
+    clearInterval(window.__msmTimer);
+    window.__msmTimer = setInterval(() => {
+      if (!document.body.contains(bar)) return clearInterval(window.__msmTimer);
+      const key = items.map((it) => periodFor(it.texts)).join();
+      if (key !== lastKey) { lastKey = key; refresh(); }
+    }, 60000);
   }
 
   if (window.document$) document$.subscribe(init);
