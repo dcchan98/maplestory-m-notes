@@ -156,6 +156,7 @@ body.msm-has-timer .md-top { margin-top: calc(var(--msm-timer-h, 2.4rem) + .4rem
 .msm-pchip.is-active { border-color: var(--md-typeset-a-color); color: var(--md-default-fg-color); }
 .msm-pchip.is-done { color: #2e9d5b; border-color: color-mix(in srgb, #2e9d5b 45%, transparent); }
 .msm-pchip.is-done .msm-pchip__n { color: #fff; background: #2e9d5b; }
+.msm-pchip__lap { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--md-default-fg-color); }
 .msm-timer__flash { font-weight: 700; color: var(--md-typeset-a-color); }
 .msm-timer__best { color: var(--md-default-fg-color--light); }
 .msm-timer__best strong { color: var(--md-default-fg-color); font-variant-numeric: tabular-nums; }

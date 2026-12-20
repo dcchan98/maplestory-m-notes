@@ -14,10 +14,12 @@
 //   "Assume done" starts everything ticked; untick what you didn't do
 //   (stored separately as misses, so each mode keeps its own state).
 // Reset: clears the current character's ticks (or misses) on this page.
-// Timer: a count-up stopwatch under the bar (Start / Finish). Finish is
-//   locked until every character has every non-skipped Daily item ticked.
-//   One shared run and one best time this calendar month for all characters;
-//   a new month starts fresh. A running timer survives reloads.
+// Timer: a count-up Dailies stopwatch under the bar (Start / Finish), shared
+//   by all characters. Finish is locked until every character has every
+//   non-skipped Daily item ticked. Laps: each character's time is noted when
+//   their last Daily box is ticked and shown on their chip. Runs this calendar
+//   month are kept (best = fastest, new month starts fresh); Settings can
+//   clear today's runs. A running timer survives reloads.
 //   Saved in localStorage["msm-timer:<page>"].
 // Finish: a banner at the top celebrates when a section (or everything) is done.
 // Resets: a tick clears itself when its period rolls over. The period comes
@@ -197,22 +199,31 @@
     // Material positions "Back to top" with an inline style; push it below the sticky timer.
     if (window.ResizeObserver) new ResizeObserver(() =>
       document.body.style.setProperty("--msm-timer-h", timerEl.offsetHeight + "px")).observe(timerEl);
-    // One shared run for all characters on this page.
+    // One shared run for all characters on this page. Runs this month are kept
+    // (with each character's lap) so a bad run can be cleared and the best recomputed.
     const timerKey = () => `msm-timer:${page}`;
     const monthKey = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1); };
+    const monthOf = (at) => { const d = new Date(at); return d.getFullYear() + "-" + pad(d.getMonth() + 1); };
+    const dayOf = (at) => day(new Date(at - resetHour() * 3600000)); // game day, honours "Resets at"
     const loadTimer = () => {
       let t = store.get(timerKey(), null);
       if (!t) {
-        // First run after the switch from per-character timers: keep the fastest best this month.
+        // First load after per-character timers: keep the fastest best this month.
         t = {};
         chars().list.forEach((ch) => {
           const old = store.get(`msm-timer:${page}:${ch.id}`, null);
           if (old && old.best && old.best.m === monthKey() && (!t.best || old.best.ms < t.best.ms)) t.best = old.best;
         });
       }
-      if (!t.best || t.best.m !== monthKey()) t.best = null; // best resets monthly
+      if (!t.runs) t.runs = t.best && t.best.m === monthKey() ? [{ at: 0, ms: t.best.ms }] : []; // older saves: best only
+      t.runs = t.runs.filter((r) => (r.at ? monthOf(r.at) === monthKey() : !!(t.best && t.best.m === monthKey()))); // best resets monthly
+      t.best = t.runs.length ? Math.min(...t.runs.map((r) => r.ms)) : null;
+      t.laps = t.laps || {};
+      if (!t.lastAt || dayOf(t.lastAt) !== dayOf(Date.now())) t.lastLaps = {}; // last run's laps show for that day only
       return t;
     };
+    const saveTimer = (t) => store.set(timerKey(), { start: t.start, last: t.last, laps: t.laps, lastLaps: t.lastLaps, lastAt: t.lastAt, runs: t.runs,
+      best: t.best == null ? null : { m: monthKey(), ms: t.best } });
     const fmt = (ms) => {
       const sec = Math.max(0, Math.floor(ms / 1000));
       const hh = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
@@ -235,8 +246,27 @@
     };
     const dailyLeftByChar = () => dailyByChar().filter((x) => x.left > 0);
     const dailyLeft = () => dailyLeftByChar().reduce((a, x) => a + x.left, 0);
+    // Laps: while a run is going, note when each character's last Daily box gets ticked.
+    // Unticking removes that character's lap until they're done again.
+    function updateLaps(t) {
+      if (typeof t.start !== "number") return;
+      let changed = false;
+      dailyByChar().forEach((c) => {
+        if (!c.left && t.laps[c.id] == null) { t.laps[c.id] = Date.now() - t.start; changed = true; }
+        else if (c.left && t.laps[c.id] != null) { delete t.laps[c.id]; changed = true; }
+      });
+      if (changed) saveTimer(t);
+    }
+    // Each character's own time: their lap minus the lap of whoever finished just before them.
+    function splits(laps) {
+      const order = Object.entries(laps || {}).sort((a, b) => a[1] - b[1]);
+      const out = {};
+      order.forEach(([id, at], i) => { out[id] = { split: at - (i ? order[i - 1][1] : 0), at, place: i + 1 }; });
+      return out;
+    }
     function renderTimer() {
       const t = loadTimer();
+      updateLaps(t);
       const running = typeof t.start === "number";
       const clock = h("span", { class: "msm-timer__clock" }, fmt(running ? Date.now() - t.start : t.last || 0));
       timerEl.classList.toggle("is-running", running);
@@ -257,51 +287,80 @@
             })()
           : h("button", { type: "button", class: "msm-timer__go", on: { click: startTimer } }, "▶ Start"),
         running ? h("button", { type: "button", class: "msm-timer__x", title: "Cancel this run", "aria-label": "Cancel this run", on: { click: cancelTimer } }, "×") : null,
-        charProgress(),
+        charProgress(t, running),
         h("span", { class: "msm-timer__spacer" }),
         timerFlash ? h("span", { class: "msm-timer__flash" }, timerFlash) : null,
-        h("span", { class: "msm-timer__best" }, "Best this month ", h("strong", {}, t.best ? fmt(t.best.ms) : "—")),
+        h("span", { class: "msm-timer__best" }, "Best this month ", h("strong", {}, t.best != null ? fmt(t.best) : "—")),
       ].filter((x) => x != null));
       timerEl._clock = running ? () => { clock.textContent = fmt(Date.now() - t.start); } : null;
     }
-    // One chip per character: ✓ when their dailies are done, otherwise what's left. Tap to switch.
-    function charProgress() {
+    // One chip per character: ✓ when their dailies are done, otherwise what's left; with
+    // their lap time during a run (and after it, from the last run). Tap to switch.
+    function charProgress(t, running) {
       const all = dailyByChar();
       if (all.length < 2) return null;
       const act = activeChar().id;
-      return h("span", { class: "msm-timer__chars" }, ...all.map((c) =>
-        h("button", { type: "button", class: "msm-pchip" + (c.left ? "" : " is-done") + (c.id === act ? " is-active" : ""),
-          title: c.left ? `${c.name}: ${c.left} Daily item${c.left > 1 ? "s" : ""} left` : `${c.name}: dailies done`,
-          on: { click: () => { const cc = chars(); cc.active = c.id; saveChars(cc); refresh(); } } },
-          c.left ? h("span", { class: "msm-pchip__n" }, String(c.left)) : h("span", { class: "msm-pchip__n" }, "✓"),
-          c.name)));
+      const sp = splits(running ? t.laps : t.lastLaps);
+      return h("span", { class: "msm-timer__chars" }, ...all.map((c) => {
+        const lap = sp[c.id];
+        const done = running ? !c.left : !c.left || !!lap;
+        const tip = lap ? `${c.name}: ${fmt(lap.split)} (finished #${lap.place} at ${fmt(lap.at)})`
+          : c.left ? `${c.name}: ${c.left} Daily item${c.left > 1 ? "s" : ""} left` : `${c.name}: dailies done`;
+        return h("button", { type: "button", class: "msm-pchip" + (done ? " is-done" : "") + (c.id === act ? " is-active" : ""),
+          title: tip, on: { click: () => { const cc = chars(); cc.active = c.id; saveChars(cc); refresh(); } } },
+          h("span", { class: "msm-pchip__n" }, done ? "✓" : String(c.left)),
+          c.name,
+          lap ? h("span", { class: "msm-pchip__lap" }, fmt(lap.split)) : null);
+      }));
     }
     function startTimer() {
       const t = loadTimer();
       t.start = Date.now();
+      t.laps = {};
       timerFlash = "";
-      store.set(timerKey(), t);
+      saveTimer(t);
       renderTimer();
     }
     function finishTimer() {
       const t = loadTimer();
       if (typeof t.start !== "number" || dailyLeft() > 0) return;
       const ms = Date.now() - t.start;
+      updateLaps(t);
       t.start = null;
       t.last = ms;
-      const isBest = !t.best || ms < t.best.ms;
-      if (isBest) t.best = { m: monthKey(), ms };
-      store.set(timerKey(), t);
-      timerFlash = isBest ? "🏆 New best!" : `+${fmt((Math.floor(ms / 1000) - Math.floor(t.best.ms / 1000)) * 1000)} off best`;
+      t.lastLaps = t.laps;
+      t.lastAt = Date.now();
+      t.laps = {};
+      const prev = t.best;
+      const isBest = prev == null || ms < prev;
+      t.runs.push({ at: Date.now(), ms, laps: t.lastLaps });
+      t.best = isBest ? ms : prev;
+      saveTimer(t);
+      timerFlash = isBest ? "🏆 New best!" : `+${fmt((Math.floor(ms / 1000) - Math.floor(prev / 1000)) * 1000)} off best`;
       renderTimer();
       if (isBest) timerEl.classList.remove("pop"), void timerEl.offsetWidth, timerEl.classList.add("pop");
     }
     function cancelTimer() {
       const t = loadTimer();
       t.start = null;
+      t.laps = {};
       timerFlash = "";
-      store.set(timerKey(), t);
+      saveTimer(t);
       renderTimer();
+    }
+    // Wipe today's runs (and any running one), e.g. after a bad run.
+    function clearToday() {
+      const t = loadTimer();
+      const today = dayOf(Date.now());
+      const todays = t.runs.filter((r) => !r.at || dayOf(r.at) === today);
+      if (!todays.length && typeof t.start !== "number") return alert("No timed runs today.");
+      if (!confirm("Clear today's Dailies time? The best this month is worked out again from earlier days.")) return;
+      t.runs = t.runs.filter((r) => !todays.includes(r));
+      t.best = t.runs.length ? Math.min(...t.runs.map((r) => r.ms)) : null;
+      t.start = null; t.last = 0; t.laps = {}; t.lastLaps = {};
+      timerFlash = "";
+      saveTimer(t);
+      refresh();
     }
     clearInterval(window.__msmClock);
     window.__msmClock = setInterval(() => {
@@ -362,6 +421,10 @@
           h("span", { class: "msm-set__text" }, h("strong", {}, `Reset ${act.name}`),
             h("small", {}, assumeDone() ? "Mark everything done again on this page." : "Untick everything on this page.")),
           h("button", { type: "button", class: "msm-btn msm-btn--quiet", on: { click: resetTicks } }, "↺ Reset")),
+        h("div", { class: "msm-set" },
+          h("span", { class: "msm-set__text" }, h("strong", {}, "Clear today's time"),
+            h("small", {}, "Logged a bad run? Wipe today's Dailies time and start again.")),
+          h("button", { type: "button", class: "msm-btn msm-btn--quiet", on: { click: clearToday } }, "⌫ Clear")),
         h("p", { class: "msm-dialog__foot" }, "Saved in this browser only."),
       );
     }

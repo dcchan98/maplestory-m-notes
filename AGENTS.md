@@ -102,12 +102,15 @@ Useful syntax (MkDocs Material):
   and a finish banner. Items are
   identified by their **bold** name, so renaming an item's bold text resets
   its saved tick/skip state.
-- Timer: a count-up stopwatch under the character bar (sticky, follows scrolling;
-  with 2+ characters it shows a chip per character: ✓ when their dailies are done,
-  otherwise how many are left, tap to switch) (▶ Start / ■ Finish,
-  × cancels), shared by all characters. Finish stays locked until every
-  character has every non-skipped Daily item ticked. One best time this
-  calendar month in `localStorage["msm-timer:<page>"]`; a new month starts fresh.
+- Timer: a count-up Dailies stopwatch shared by all characters, under the
+  character bar (sticky, follows scrolling). ▶ Start / ■ Finish, × cancels.
+  Finish stays locked until every character has every non-skipped Daily item
+  ticked. With 2+ characters the row shows a chip per character (✓ when done,
+  otherwise how many are left; tap to switch) plus their **lap**: the time from
+  the previous character finishing (or the start) to their last Daily tick.
+  Runs this calendar month are kept in `localStorage["msm-timer:<page>"]`
+  (best = fastest, new month starts fresh); ⚙ Settings › Clear today's time
+  wipes today's runs.
 - Mode: a **Mode** setting (⚙ in the header) switches between *Tick when done*
   (start unticked) and *Assume done* (start ticked, untick what you missed).
   Saved in `localStorage["msm-mode"]`; each mode keeps its own state.
