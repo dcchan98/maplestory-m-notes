@@ -98,14 +98,14 @@ Useful syntax (MkDocs Material):
   like `Bosses · Thursday reset` when they differ from their section.
 - Any page with a checklist automatically gets: a character bar (ticks and
   skips are kept per character), a ⊘ skip button on each item that greys it
-  out in place (↺ brings it back), a ⚙ settings modal (mode, reset time, Reset),
+  out in place (↺ brings it back), a ⚙ settings button in the header that opens a modal (mode, reset time, Reset),
   and a finish banner. Items are
   identified by their **bold** name, so renaming an item's bold text resets
   its saved tick/skip state.
-- Mode: a **Mode** setting (⚙ Settings in the bar) switches between *Tick when done*
+- Mode: a **Mode** setting (⚙ in the header) switches between *Tick when done*
   (start unticked) and *Assume done* (start ticked, untick what you missed).
   Saved in `localStorage["msm-mode"]`; each mode keeps its own state.
-- Reset timing: a **Resets at** setting (⚙) picks the hour (device
+- Reset timing: a **Resets at** setting (⚙ in the header) picks the hour (device
   time) when days and weeks roll over. Saved in
   `localStorage["msm-reset-hour"]`. Unset (null) on a first visit: resets use
   device midnight and a notice above the bar asks the reader to confirm
@@ -114,7 +114,8 @@ Useful syntax (MkDocs Material):
 - Callouts: `!!! tip "Title"` / `!!! warning` / `!!! note` (indent body 4 spaces).
 - Tables, `???` collapsible blocks, `=== "Tab"` content tabs.
 
-Keep it light: no custom HTML unless markdown can't do it.
+Keep it light: no custom HTML unless markdown can't do it. Don't add level
+requirements to checklist items.
 
 Layout: keep pages clean. Add `hide: [toc]` to a post's front matter (no
 table of contents). The post metadata sidebar is hidden in `extra.css`, and

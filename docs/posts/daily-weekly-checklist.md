@@ -12,14 +12,14 @@ hide:
 Everything worth clearing in **MapleStory M (Global)**, in two main groups: **Daily** and **Weekly**.
 Tick boxes as you go. They're saved in your browser and clear themselves when the reset rolls over.
 Tap a group title to fold it, or use **all** to tick the whole group.
-Prefer not to tick everything? Open **⚙ Settings** and set **Mode** to *Assume done*: every box starts ticked and you untick only what you missed.
+Prefer not to tick everything? Tap **⚙** at the top of the page and set **Mode** to *Assume done*: every box starts ticked and you untick only what you missed.
 Add your characters to track each one separately, and hit **⊘** on anything you don't do to grey it out.
 
 <!-- more -->
 
 !!! info "How resets work"
     The official guides say resets happen at **midnight (00:00)** server time but don't name a time zone.
-    Open **⚙ Settings** in the bar above the list and set **Resets at** to when your server resets in *your* time
+    Tap **⚙** at the top of the page and set **Resets at** to when your server resets in *your* time
     (check the in-game counters once). Days and weeks roll over at that hour, and it's saved in your browser.
 
 ## Daily
@@ -28,9 +28,9 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
 
     Sweep needs Maple M Membership with the character set as a Perk Character.
 
-    - [ ] **Sweep Daily Dungeon**: 3 free tickets <small>(Lv. 100+, up to 10 tickets at once)</small>
-    - [ ] **Sweep Elite Dungeon**: Enhancement Powder + gear <small>(Lv. 100+)</small>
-    - [ ] **Sweep Dimension Invasion**: 3 free entries <small>(Lv. 100+, don't stack)</small>
+    - [ ] **Sweep Daily Dungeon**: 3 free tickets <small>(up to 10 tickets at once)</small>
+    - [ ] **Sweep Elite Dungeon**: Enhancement Powder + gear
+    - [ ] **Sweep Dimension Invasion**: 3 free entries <small>(don't stack)</small>
     - [ ] **Take AB** <small>(Auto Battle)</small>
 
 ???+ info "Guild"
@@ -40,15 +40,15 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
 
 ???+ example "Mu Lung Dojo"
 
-    - [ ] **Mu Lung Dojo**: 3 free entries, Daily Clear Reward once <small>(Lv. 105+)</small>
+    - [ ] **Mu Lung Dojo**: 3 free entries, Daily Clear Reward once
 
 ???+ danger "Daily bosses"
 
     - [ ] **Expedition**: 4 clears shared across Zakum / Horntail / Pink Bean / Corrupted Empress Cygnus <small>(failed runs don't count)</small>
-    - [ ] **Von Leon** <small>(Lv. 140+, 1/day)</small>
-    - [ ] **Hilla** <small>(Lv. 150+, 1/day)</small>
-    - [ ] **Magnus** <small>(Lv. 170+, 1/day)</small>
-    - [ ] **Arkarium**: multi-player only <small>(Lv. 200+, V Quests done, 1/day)</small>
+    - [ ] **Von Leon** <small>(1/day)</small>
+    - [ ] **Hilla** <small>(1/day)</small>
+    - [ ] **Magnus** <small>(1/day)</small>
+    - [ ] **Arkarium**: multi-player only <small>(V Quests done, 1/day)</small>
 
 ???+ danger "Root Abyss"
 
@@ -66,25 +66,25 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
 
 ???+ abstract "Dungeons · Monday reset"
 
-    - [ ] **Monster Park**: 3 clears **per account** <small>(Lv. 140+, recharge with Mesos up to 2×/week)</small>
-    - [ ] **Arcane River Dungeon**: 5 entries, shared across regions <small>(Lv. 200+)</small>
-    - [ ] **Sacred Symbol Dungeon**: 3 entries per character <small>(Lv. 250+, after "Brave Niniel" quest)</small>
-    - [ ] **Pharaoh's Treasure**: 10 entries **per world** <small>(Lv. 200+, 170 Star Force, no Auto-Battle)</small>
+    - [ ] **Monster Park**: 3 clears **per account** <small>(recharge with Mesos up to 2×/week)</small>
+    - [ ] **Arcane River Dungeon**: 5 entries, shared across regions
+    - [ ] **Sacred Symbol Dungeon**: 3 entries per character <small>(after "Brave Niniel" quest)</small>
+    - [ ] **Pharaoh's Treasure**: 10 entries **per world** <small>(170 Star Force, no Auto-Battle)</small>
     - [ ] **Sharenian's Culvert**: set your best score Mon–Sun <small>(guild members, closed Sun 23:50–00:00)</small>
 
 ???+ failure "Bosses · Thursday reset"
 
-    - [ ] **Lotus** <small>(Lv. 200+)</small>
-    - [ ] **Damien** <small>(Lv. 200+, any difficulty)</small>
-    - [ ] **Lucid** <small>(Lv. 200+, any difficulty)</small>
-    - [ ] **Will** <small>(Lv. 200+)</small>
-    - [ ] **Gloom** <small>(Lv. 200+)</small>
-    - [ ] **Archon** <small>(Lv. 200+)</small>
-    - [ ] **Verus Hilla** <small>(Lv. 200+, any difficulty)</small>
-    - [ ] **Azazelle** <small>(Lv. 200+, any difficulty)</small>
-    - [ ] **Darknell** <small>(Lv. 250+)</small>
-    - [ ] **Chosen Seren** <small>(Lv. 260+)</small>
-    - [ ] **Black Mage**: 1/month, resets on the 1st <small>(Lv. 250+, VI Quests done)</small>
+    - [ ] **Lotus**
+    - [ ] **Damien** <small>(any difficulty)</small>
+    - [ ] **Lucid** <small>(any difficulty)</small>
+    - [ ] **Will**
+    - [ ] **Gloom**
+    - [ ] **Archon**
+    - [ ] **Verus Hilla** <small>(any difficulty)</small>
+    - [ ] **Azazelle** <small>(any difficulty)</small>
+    - [ ] **Darknell**
+    - [ ] **Chosen Seren**
+    - [ ] **Black Mage**: 1/month, resets on the 1st <small>(VI Quests done)</small>
 
 ???+ failure "Chaos Root Abyss · Thursday reset"
 
