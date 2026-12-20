@@ -66,6 +66,12 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
     - [ ] **Daily Missions**: `Menu › Tasks › Daily Mission`, claim rewards + cumulative bonus
     - [ ] **Events**: do today's event tasks, see [Mapletown Events](https://forum.nexon.com/MapleStoryMGlobal/board_list?board=2692)
 
+???+ note "Collection"
+
+    - [ ] **Collect mail and rewards**
+    - [ ] **Open expiring rewards**
+    - [ ] **Collect AB**
+
 ## Weekly
 
 ???+ abstract "Dungeons · Monday reset"
