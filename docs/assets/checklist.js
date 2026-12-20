@@ -6,9 +6,9 @@
 // Groups: a task list inside a collapsible block (`???+ type "Title"`) gets a
 //   done/total counter and an "all" button. Open/closed state is remembered.
 //   Each "## " heading shows its section total.
-// Skip: the ⊘ button on an item hides it and lists it in a collapsed
-//   "Skipped" block at the bottom, where "undo" brings it back. Skipped items
-//   don't count towards totals.
+// Skip: the ⊘ button on an item greys it out in place and disables its box;
+//   the ↺ button on a skipped item brings it back. Skipped items don't count
+//   towards totals.
 // Reset: clears the current character's ticks on this page.
 // Finish: a banner at the top celebrates when a section (or everything) is done.
 // Resets: a tick clears itself when its period rolls over. The period comes
@@ -95,17 +95,19 @@
       return { box, li, group, h2, label, id, period: periodFor([li.textContent, title, h2 ? h2.textContent : ""]) };
     });
 
-    // Per-item skip button.
+    // Per-item skip / unskip toggle.
     items.forEach((it) => {
-      const btn = h("button", { type: "button", class: "msm-skip", title: "Skip this (move to Skipped)", "aria-label": `Skip ${it.label}` }, "⊘");
+      const btn = h("button", { type: "button", class: "msm-skip" }, "⊘");
       btn.addEventListener("click", (e) => {
         e.preventDefault();
         const s = load();
-        if (!s.skip.includes(it.id)) s.skip.push(it.id);
+        if (s.skip.includes(it.id)) s.skip = s.skip.filter((x) => x !== it.id);
+        else s.skip.push(it.id);
         save(s);
         refresh();
       });
       it.li.append(btn);
+      it.skipBtn = btn;
       it.box.addEventListener("change", () => {
         const s = load();
         s.ticks[it.id] = { p: it.period, v: it.box.checked };
@@ -205,26 +207,6 @@
       refresh();
     }
 
-    // Skipped block at the bottom of the checklist.
-    const skipped = h("details", { class: "msm-skipped" });
-    const lastGroup = items[items.length - 1].group || items[items.length - 1].li.closest("ul");
-    lastGroup.after(skipped);
-
-    function renderSkipped(s) {
-      const list = items.filter((it) => s.skip.includes(it.id));
-      skipped.hidden = !list.length;
-      skipped.replaceChildren(
-        h("summary", {}, `Skipped (${list.length})`),
-        h("ul", {}, ...list.map((it) =>
-          h("li", {},
-            h("span", {}, it.label),
-            h("small", {}, it.h2 ? " · " + it.h2.firstChild.textContent.trim() : ""),
-            h("button", { type: "button", class: "msm-btn msm-btn--quiet", on: { click: () => {
-              const st = load(); st.skip = st.skip.filter((x) => x !== it.id); save(st); refresh();
-            } } }, "undo"))))
-      );
-    }
-
     let lastDone = null;
     function renderBanner(liveBySection, justTicked) {
       const name = activeChar().name;
@@ -270,7 +252,12 @@
       items.forEach((it) => {
         const t = s.ticks[it.id];
         it.box.checked = !!(t && t.p === it.period && t.v);
-        it.li.hidden = s.skip.includes(it.id);
+        const sk = s.skip.includes(it.id);
+        it.li.classList.toggle("msm-is-skipped", sk);
+        it.box.disabled = sk;
+        it.skipBtn.textContent = sk ? "↺" : "⊘";
+        it.skipBtn.title = sk ? "Bring this back" : "Skip this (grey it out)";
+        it.skipBtn.setAttribute("aria-label", (sk ? "Unskip " : "Skip ") + it.label);
       });
       const live = (list) => list.filter((it) => !s.skip.includes(it.id));
       groups.forEach(({ group, mine, count }) => {
@@ -288,7 +275,6 @@
         return { name, live: l, done };
       });
       renderBar();
-      renderSkipped(s);
       renderBanner(bySection, justTicked);
     }
 

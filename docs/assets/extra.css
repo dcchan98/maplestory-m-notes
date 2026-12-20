@@ -24,7 +24,8 @@
   background: var(--md-accent-fg-color--transparent); color: var(--md-typeset-a-color);
 }
 .msm-section-count.msm-done::before { content: "✓ "; }
-.md-typeset details.msm-empty { display: none; }
+.md-typeset details.msm-empty > summary { opacity: .4; }
+.md-typeset details.msm-empty .msm-all { display: none; }
 
 /* Character bar */
 .msm-bar {
@@ -61,16 +62,10 @@
 .msm-skip:hover { color: var(--md-typeset-a-color); }
 @media (hover: none) { .msm-skip { opacity: .8; } }
 
-/* Skipped block */
-.md-typeset .msm-skipped {
-  margin: 1.2rem 0; padding: .3rem .8rem; border-radius: .4rem; opacity: .7;
-  border: 1px dashed var(--md-default-fg-color--lighter);
-}
-.md-typeset .msm-skipped > summary { cursor: pointer; font-size: .7rem; color: var(--md-default-fg-color--light); }
-.md-typeset .msm-skipped ul { list-style: none; margin: .4rem 0; padding: 0; }
-.md-typeset .msm-skipped li { display: flex; align-items: center; gap: .4rem; margin: .2rem 0; text-decoration: line-through; }
-.md-typeset .msm-skipped li small { flex: 1; opacity: .6; }
-.md-typeset .msm-skipped li button { text-decoration: none; }
+/* Skipped items: greyed out in place */
+.md-typeset .task-list-item.msm-is-skipped { opacity: .4; filter: grayscale(1); text-decoration: line-through; }
+.md-typeset .task-list-item.msm-is-skipped .task-list-control { pointer-events: none; }
+.md-typeset .task-list-item.msm-is-skipped .msm-skip { opacity: 1; text-decoration: none; }
 
 /* Finish banner */
 .msm-banner {

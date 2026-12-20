@@ -97,8 +97,8 @@ Useful syntax (MkDocs Material):
   `1/month`/`monthly`, `thursday`, `daily`, `monday`/`weekly`. So name groups
   like `Bosses · Thursday reset` when they differ from their section.
 - Any page with a checklist automatically gets: a character bar (ticks and
-  skips are kept per character), a ⊘ skip button on each item with a
-  "Skipped" block + undo, a Reset button, and a finish banner. Items are
+  skips are kept per character), a ⊘ skip button on each item that greys it
+  out in place (↺ brings it back), a Reset button, and a finish banner. Items are
   identified by their **bold** name, so renaming an item's bold text resets
   its saved tick/skip state.
 - All state is in the reader's `localStorage` (keys starting `msm`). No server.

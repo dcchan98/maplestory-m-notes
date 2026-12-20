@@ -50,6 +50,10 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
     - [ ] **Immortal Guild Dungeon**: 2 entries <small>(open 00:00–23:55)</small>
     - [ ] **Guild Honor Battle**: play today's match <small>(entry until 22:50, forfeit if neither side plays by 21:00)</small>
 
+???+ example "Mu Lung Dojo"
+
+    - [ ] **Mu Lung Dojo**: 3 free entries, Daily Clear Reward once <small>(Lv. 105+)</small>
+
 ???+ danger "Daily bosses"
 
     - [ ] **Expedition**: 4 clears shared across Zakum / Horntail / Pink Bean / Corrupted Empress Cygnus <small>(failed runs don't count)</small>
@@ -72,10 +76,6 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
 
     - [ ] **Daily Missions**: `Menu › Tasks › Daily Mission`, claim rewards + cumulative bonus
     - [ ] **Events**: do today's event tasks, see [Mapletown Events](https://forum.nexon.com/MapleStoryMGlobal/board_list?board=2692)
-
-???+ example "Mu Lung Dojo"
-
-    - [ ] **Mu Lung Dojo**: 3 free entries, Daily Clear Reward once <small>(Lv. 105+)</small>
 
 ## Weekly
 
