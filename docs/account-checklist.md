@@ -6,9 +6,15 @@ hide:
 # Account Checklist
 
 Things that aren't tied to one character: shared across your whole account.
+Ticks here count once for the account, whichever character you're on.
 
-!!! info "Coming soon"
-    This checklist is on its way.
+<div class="msm-shared"></div>
+
+## Daily
+
+???+ tip "Events"
+
+    - [ ] **Events**: do today's event tasks, see [Mapletown Events](https://forum.nexon.com/MapleStoryMGlobal/board_list?board=2692)
 
 ## Notes
 

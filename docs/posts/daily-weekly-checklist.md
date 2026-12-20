@@ -14,6 +14,7 @@ Tick boxes as you go. They're saved in your browser and clear themselves when th
 Tap a group title to fold it, or use **all** to tick the whole group.
 Prefer not to tick everything? Tap **⚙** at the top of the page and set **Mode** to *Assume done*: every box starts ticked and you untick only what you missed.
 Race yourself: hit **▶ Start** on the timer, **■ Finish** once every character's Daily boxes are ticked, and try to beat your best this month. Each character's chip shows their lap time.
+Things that aren't tied to one character (like events) live on the [Account Checklist](../account-checklist.md).
 Add your characters to track each one separately, and hit **⊘** on anything you don't do to grey it out.
 
 <!-- more -->
@@ -60,11 +61,6 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
     - [ ] **Von Bon** <small>(1/day)</small>
     - [ ] **Crimson Queen** <small>(1/day)</small>
     - [ ] **Vellum** <small>(1/day)</small>
-
-???+ tip "Missions & events"
-
-    - [ ] **Daily Missions**: `Menu › Tasks › Daily Mission`, claim rewards + cumulative bonus
-    - [ ] **Events**: do today's event tasks, see [Mapletown Events](https://forum.nexon.com/MapleStoryMGlobal/board_list?board=2692)
 
 ???+ note "Collection"
 
@@ -114,7 +110,6 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
 All from the official MapleStory M Global forum's GM Game Guide.
 *Verified against official sources on 2026-12-19.*
 
-- [02 Missions](https://forum.nexon.com/MapleStoryMGlobal/board_view?board=2699&thread=2008243)
 - [07 Daily Dungeon](https://forum.nexon.com/MapleStoryMGlobal/board_view?board=2699&thread=2008251)
 - [06 Elite Dungeon](https://forum.nexon.com/MapleStoryMGlobal/board_view?board=2699&thread=2008249)
 - [13 Dimension Invasion](https://forum.nexon.com/MapleStoryMGlobal/board_view?board=2699&thread=2008259)

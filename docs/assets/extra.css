@@ -115,9 +115,10 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: -.2rem 0 .8rem; padding: .35rem .7rem;
   border-radius: .6rem; font-size: .7rem; border: 1px solid var(--md-default-fg-color--lightest);
   /* Stays in view under the header while scrolling. */
-  position: sticky; top: 2.8rem; z-index: 3; background: var(--md-default-bg-color);
+  position: sticky; top: calc(var(--msm-header-h, 2.4rem) + .4rem); z-index: 3; background: var(--md-default-bg-color);
   box-shadow: 0 .2rem .6rem rgba(0,0,0,.08);
 }
+.msm-timer[hidden] { display: none; }
 .msm-timer.is-running {
   border-color: var(--md-primary-fg-color);
   background: linear-gradient(var(--md-accent-fg-color--transparent), var(--md-accent-fg-color--transparent)), var(--md-default-bg-color);

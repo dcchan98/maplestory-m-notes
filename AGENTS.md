@@ -57,7 +57,9 @@ Notes:
 ## 2. How to write a post
 
 Posts live in `docs/posts/`. Account-wide items (not tied to one character)
-go on `docs/account-checklist.md`, a top-level page in the nav. One markdown file per post:
+go on `docs/account-checklist.md`, a top-level page in the nav. It has
+`<div class="msm-shared"></div>`: its ticks are saved once for the account
+(not per character) and it has no timer; its notes stay per character. One markdown file per post:
 
 ```markdown
 ---
@@ -134,7 +136,8 @@ requirements to checklist items.
 
 Layout: keep pages clean. Add `hide: [toc]` to a post's front matter (no
 table of contents). The post metadata sidebar is hidden in `extra.css`, and
-there's no GitHub link or edit button in the header (no `repo_url`).
+there's no GitHub link or edit button in the header (no `repo_url`). The top tabs
+row is sticky (`navigation.tabs.sticky`), so it stays visible while scrolling.
 
 ### Themes
 

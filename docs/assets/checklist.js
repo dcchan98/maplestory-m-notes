@@ -207,7 +207,11 @@
     if (!boxes.length) { if (marker) initNotesOnly(page, marker); return; }
     const notes = marker ? notesWidget(marker, page) : null;
 
-    const stateKey = () => `msm:v2:${page}:${activeChar().id}`;
+    // A page with <div class="msm-shared"></div> keeps one set of ticks for the whole
+    // account (not per character) and has no timer. Notes there stay per character.
+    const shared = !!document.querySelector(".md-typeset .msm-shared");
+    const stateKey = () => `msm:v2:${page}:${shared ? "_account" : activeChar().id}`;
+    const who = () => (shared ? "your account" : activeChar().name);
     const load = () => { const s = store.get(stateKey(), {}); s.ticks = s.ticks || {}; s.miss = s.miss || {}; s.skip = s.skip || []; return s; };
     // Record whether an item is done, in whichever mode is active.
     const setDone = (s, it, done) => {
@@ -297,7 +301,12 @@
     // ---------- run timer ----------
     const timerEl = h("div", { class: "msm-timer" });
     bar.after(timerEl);
-    document.body.classList.add("msm-has-timer");
+    timerEl.hidden = shared;
+    if (!shared) document.body.classList.add("msm-has-timer");
+    // Sticky timer sits just under the header, whose height changes with the sticky tabs row.
+    const header = document.querySelector(".md-header");
+    if (header && window.ResizeObserver) new ResizeObserver(() =>
+      document.body.style.setProperty("--msm-header-h", header.offsetHeight + "px")).observe(header);
     // Material positions "Back to top" with an inline style; push it below the sticky timer.
     if (window.ResizeObserver) new ResizeObserver(() =>
       document.body.style.setProperty("--msm-timer-h", timerEl.offsetHeight + "px")).observe(timerEl);
@@ -367,6 +376,7 @@
       return out;
     }
     function renderTimer() {
+      if (shared) return;
       const t = loadTimer();
       updateLaps(t);
       const running = typeof t.start === "number";
@@ -496,22 +506,22 @@
         h("label", { class: "msm-set" },
           h("span", { class: "msm-set__text" }, h("strong", {}, title), h("small", {}, hint)),
           control);
-      dialog.replaceChildren(
+      dialog.replaceChildren(...[
         h("div", { class: "msm-dialog__head" },
           h("strong", {}, "Settings"),
           h("button", { type: "button", class: "msm-dialog__x", "aria-label": "Close", on: { click: () => dialog.close() } }, "×")),
         row("Mode", "Tick things as you do them, or start with everything ticked and untick what you missed.", modeSelect()),
         row("Resets at", "When days and weeks roll over, in your device's time.", resetSelect()),
         h("div", { class: "msm-set" },
-          h("span", { class: "msm-set__text" }, h("strong", {}, `Reset ${act.name}`),
+          h("span", { class: "msm-set__text" }, h("strong", {}, shared ? "Reset account" : `Reset ${act.name}`),
             h("small", {}, assumeDone() ? "Mark everything done again on this page." : "Untick everything on this page.")),
           h("button", { type: "button", class: "msm-btn msm-btn--quiet", on: { click: resetTicks } }, "↺ Reset")),
-        h("div", { class: "msm-set" },
+        shared ? null : h("div", { class: "msm-set" },
           h("span", { class: "msm-set__text" }, h("strong", {}, "Clear today's time"),
             h("small", {}, "Logged a bad run? Wipe today's Dailies time and start again.")),
           h("button", { type: "button", class: "msm-btn msm-btn--quiet", on: { click: clearToday } }, "⌫ Clear")),
         h("p", { class: "msm-dialog__foot" }, "Saved in this browser only."),
-      );
+      ].filter((x) => x != null));
     }
     // Settings button in the header's top bar, next to the theme picker.
     const headerInner = document.querySelector(".md-header__inner");
@@ -550,8 +560,8 @@
     function resetTicks() {
       const assume = assumeDone();
       if (!confirm(assume
-        ? `Mark everything done again for ${activeChar().name}? Skipped items stay skipped.`
-        : `Untick everything for ${activeChar().name}? Skipped items stay skipped.`)) return;
+        ? `Mark everything done again for ${who()}? Skipped items stay skipped.`
+        : `Untick everything for ${who()}? Skipped items stay skipped.`)) return;
       const s = load();
       if (assume) s.miss = {}; else s.ticks = {};
       save(s);
@@ -560,7 +570,7 @@
 
     let lastDone = null;
     function renderBanner(liveBySection, justTicked) {
-      const name = activeChar().name;
+      const name = who();
       const doneSections = liveBySection.filter((x) => x.live.length && x.done === x.live.length);
       const total = liveBySection.reduce((a, x) => a + x.live.length, 0);
       const done = liveBySection.reduce((a, x) => a + x.done, 0);
@@ -581,7 +591,7 @@
       }
       if (allDone) {
         banner.classList.add("is-all");
-        banner.append(h("strong", {}, `🍁 All done, ${name}!`), " Everything on the list is cleared. Go touch grass.");
+        banner.append(h("strong", {}, shared ? "🍁 All done!" : `🍁 All done, ${name}!`), " Everything on the list is cleared. Go touch grass.");
       } else if (doneSections.length) {
         banner.classList.add("is-some");
         banner.append(h("strong", {}, `✓ ${doneSections.map((x) => x.name).join(" & ")} done`),
