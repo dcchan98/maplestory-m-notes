@@ -62,6 +62,16 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
     - [ ] **Magnus** <small>(Lv. 170+, 1/day)</small>
     - [ ] **Arkarium**: multi-player only <small>(Lv. 200+, V Quests done, 1/day)</small>
 
+???+ danger "Root Abyss"
+
+    !!! note "Unverified"
+        Not yet checked against the official guides. Confirm the entry limits in game.
+
+    - [ ] **Pierre** <small>(1/day)</small>
+    - [ ] **Von Bon** <small>(1/day)</small>
+    - [ ] **Crimson Queen** <small>(1/day)</small>
+    - [ ] **Vellum** <small>(1/day)</small>
+
 ???+ tip "Missions & events"
 
     - [ ] **Daily Missions**: `Menu › Tasks › Daily Mission`, claim rewards + cumulative bonus
@@ -90,6 +100,16 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
     - [ ] **Darknell** <small>(Lv. 250+)</small>
     - [ ] **Chosen Seren** <small>(Lv. 260+)</small>
     - [ ] **Black Mage**: 1/month, resets on the 1st <small>(Lv. 250+, VI Quests done)</small>
+
+???+ failure "Chaos Root Abyss · Thursday reset"
+
+    !!! note "Unverified"
+        Not yet checked against the official guides, including the reset day. Confirm in game.
+
+    - [ ] **Chaos Pierre**
+    - [ ] **Chaos Von Bon**
+    - [ ] **Chaos Crimson Queen**
+    - [ ] **Chaos Vellum**
 
 ---
 
