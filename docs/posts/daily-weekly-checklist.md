@@ -3,6 +3,8 @@ date: 2026-12-19
 categories:
   - Checklists
 slug: daily-weekly-checklist
+hide:
+  - toc
 ---
 
 # Daily & Weekly Checklist
@@ -10,14 +12,14 @@ slug: daily-weekly-checklist
 Everything worth clearing in **MapleStory M (Global)**, in two main groups: **Daily** and **Weekly**.
 Tick boxes as you go. They're saved in your browser and clear themselves when the reset rolls over.
 Tap a group title to fold it, or use **all** to tick the whole group.
-Prefer not to tick everything? Open **⚙** and set **Mode** to *Assume done*: every box starts ticked and you untick only what you missed.
+Prefer not to tick everything? Open **⚙ Settings** and set **Mode** to *Assume done*: every box starts ticked and you untick only what you missed.
 Add your characters to track each one separately, and hit **⊘** on anything you don't do to grey it out.
 
 <!-- more -->
 
 !!! info "How resets work"
     The official guides say resets happen at **midnight (00:00)** server time but don't name a time zone.
-    Open **⚙** in the bar above the list and set **Resets at** to when your server resets in *your* time
+    Open **⚙ Settings** in the bar above the list and set **Resets at** to when your server resets in *your* time
     (check the in-game counters once). Days and weeks roll over at that hour, and it's saved in your browser.
 
 ## Daily
@@ -30,21 +32,6 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
     - [ ] **Sweep Elite Dungeon**: Enhancement Powder + gear <small>(Lv. 100+)</small>
     - [ ] **Sweep Dimension Invasion**: 3 free entries <small>(Lv. 100+, don't stack)</small>
     - [ ] **Take AB** <small>(Auto Battle)</small>
-
-??? tip "Daily Dungeon jewel by day"
-    You pick a jewel colour as the Selected Reward, plus a fixed Daily Bonus jewel:
-
-    | Day | Bonus jewel |
-    |---|---|
-    | Monday | Red |
-    | Tuesday | Blue |
-    | Wednesday | Green |
-    | Thursday | Yellow |
-    | Friday | Purple |
-    | Saturday | Master |
-    | Sunday | pick any Mon–Fri dungeon |
-
-    Chaos difficulty drops Ancient Weapon/Armor Crystal Pieces instead (no Daily Bonus).
 
 ???+ info "Guild"
 

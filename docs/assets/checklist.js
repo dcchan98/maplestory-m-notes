@@ -216,8 +216,8 @@
               : null)),
         h("button", { type: "button", class: "msm-btn", on: { click: addChar } }, "+ Add"),
         h("span", { class: "msm-bar__spacer" }),
-        h("button", { type: "button", class: "msm-gear", title: "Settings", "aria-label": "Settings",
-          on: { click: openSettings } }, "⚙"),
+        h("button", { type: "button", class: "msm-gear", title: "Mode, reset time and Reset",
+          on: { click: openSettings } }, h("span", { class: "msm-gear__icon", "aria-hidden": "true" }, "⚙"), "Settings"),
       );
     }
 

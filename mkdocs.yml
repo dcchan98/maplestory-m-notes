@@ -1,8 +1,6 @@
 site_name: MapleStory M Notes
 site_description: Checklists and notes for MapleStory M (mobile, Global).
 site_url: https://dcchan98.github.io/maplestory-m-notes/
-repo_url: https://github.com/dcchan98/maplestory-m-notes
-edit_uri: edit/main/docs/
 
 theme:
   name: material
@@ -19,9 +17,7 @@ theme:
     - navigation.tabs
     - navigation.top
     - navigation.indexes
-    - content.action.edit
     - search.highlight
-    - toc.follow
 
 plugins:
   - search

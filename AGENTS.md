@@ -102,7 +102,7 @@ Useful syntax (MkDocs Material):
   and a finish banner. Items are
   identified by their **bold** name, so renaming an item's bold text resets
   its saved tick/skip state.
-- Mode: a **Mode** setting (⚙ in the bar) switches between *Tick when done*
+- Mode: a **Mode** setting (⚙ Settings in the bar) switches between *Tick when done*
   (start unticked) and *Assume done* (start ticked, untick what you missed).
   Saved in `localStorage["msm-mode"]`; each mode keeps its own state.
 - Reset timing: a **Resets at** setting (⚙) picks the hour (device
@@ -115,6 +115,10 @@ Useful syntax (MkDocs Material):
 - Tables, `???` collapsible blocks, `=== "Tab"` content tabs.
 
 Keep it light: no custom HTML unless markdown can't do it.
+
+Layout: keep pages clean. Add `hide: [toc]` to a post's front matter (no
+table of contents). The post metadata sidebar is hidden in `extra.css`, and
+there's no GitHub link or edit button in the header (no `repo_url`).
 
 ### Themes
 

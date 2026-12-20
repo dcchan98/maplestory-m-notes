@@ -78,10 +78,14 @@
 
 /* Settings button + modal */
 .msm-gear {
-  font-size: 1rem; line-height: 1; padding: .25rem .4rem; border-radius: .4rem; cursor: pointer;
-  background: none; border: 0; color: var(--md-default-fg-color--light); transition: transform .3s, color .2s;
+  display: inline-flex; align-items: center; gap: .35rem; font: inherit; font-size: .7rem; font-weight: 700;
+  padding: .3rem .75rem; border-radius: 1rem; cursor: pointer;
+  color: var(--md-primary-bg-color); background: var(--md-primary-fg-color); border: 0;
+  box-shadow: 0 .1rem .3rem rgba(0,0,0,.15); transition: filter .2s, transform .2s;
 }
-.msm-gear:hover { color: var(--md-typeset-a-color); transform: rotate(60deg); }
+.msm-gear:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.msm-gear__icon { font-size: .9rem; line-height: 1; transition: transform .3s; }
+.msm-gear:hover .msm-gear__icon { transform: rotate(60deg); }
 .msm-dialog {
   width: min(26rem, calc(100vw - 2rem)); padding: 1rem 1.1rem; border-radius: .8rem;
   color: var(--md-default-fg-color); background: var(--md-default-bg-color);
@@ -131,3 +135,6 @@
 @keyframes msm-fall {
   to { transform: translateY(5rem) rotate(260deg); opacity: 0; }
 }
+
+/* Clean post layout: no post metadata sidebar (date, category, read time) */
+.md-sidebar--post { display: none; }
