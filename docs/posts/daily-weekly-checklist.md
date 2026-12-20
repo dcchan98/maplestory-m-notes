@@ -83,12 +83,12 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
 
     - [ ] **Lotus**
     - [ ] **Damien** <small>(any difficulty)</small>
-    - [ ] **Lucid** <small>(any difficulty)</small>
-    - [ ] **Will**
     - [ ] **Gloom**
     - [ ] **Archon**
+    - [ ] **Lucid** <small>(any difficulty)</small>
     - [ ] **Verus Hilla** <small>(any difficulty)</small>
     - [ ] **Azazelle** <small>(any difficulty)</small>
+    - [ ] **Will**
     - [ ] **Darknell**
     - [ ] **Chosen Seren**
     - [ ] **Black Mage**: 1/month, resets on the 1st <small>(VI Quests done)</small>
