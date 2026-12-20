@@ -98,10 +98,14 @@ Useful syntax (MkDocs Material):
   like `Bosses · Thursday reset` when they differ from their section.
 - Any page with a checklist automatically gets: a character bar (ticks and
   skips are kept per character), a ⊘ skip button on each item that greys it
-  out in place (↺ brings it back), a Reset button, and a finish banner. Items are
+  out in place (↺ brings it back), a ⚙ settings modal (mode, reset time, Reset),
+  and a finish banner. Items are
   identified by their **bold** name, so renaming an item's bold text resets
   its saved tick/skip state.
-- Reset timing: a **Resets at** dropdown in the bar picks the hour (device
+- Mode: a **Mode** setting (⚙ in the bar) switches between *Tick when done*
+  (start unticked) and *Assume done* (start ticked, untick what you missed).
+  Saved in `localStorage["msm-mode"]`; each mode keeps its own state.
+- Reset timing: a **Resets at** setting (⚙) picks the hour (device
   time, default 00:00) when days and weeks roll over. Saved in
   `localStorage["msm-reset-hour"]`.
 - All state is in the reader's `localStorage` (keys starting `msm`). No server.

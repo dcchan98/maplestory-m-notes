@@ -9,13 +9,17 @@
 // Skip: the ⊘ button on an item greys it out in place and disables its box;
 //   the ↺ button on a skipped item brings it back. Skipped items don't count
 //   towards totals.
-// Reset: clears the current character's ticks on this page.
+// Mode: a setting in the ⚙ modal picks how boxes work, saved in
+//   localStorage["msm-mode"]. "Tick when done" starts everything unticked.
+//   "Assume done" starts everything ticked; untick what you didn't do
+//   (stored separately as misses, so each mode keeps its own state).
+// Reset: clears the current character's ticks (or misses) on this page.
 // Finish: a banner at the top celebrates when a section (or everything) is done.
 // Resets: a tick clears itself when its period rolls over. The period comes
 //   from the item's text, then the group title, then the "## " heading:
 //   "1/month"/"monthly" -> month, "thursday" -> week from Thu,
 //   "daily" -> day, "monday"/"weekly" -> week from Mon.
-// Reset time: a dropdown in the bar picks the hour (device time) when days
+// Reset time: a setting in the ⚙ modal picks the hour (device time) when days
 //   and weeks roll over. Default 00:00. Saved in localStorage["msm-reset-hour"].
 (function () {
   // ---------- reset time ----------
@@ -24,6 +28,10 @@
   const resetHour = () => { try { const v = parseInt(localStorage.getItem(RESET_KEY), 10); return v >= 0 && v < 24 ? v : 0; } catch (e) { return 0; } };
   // "Now", shifted back by the reset hour, so a new day starts at that hour.
   const nowShifted = () => new Date(Date.now() - resetHour() * 3600000);
+
+  // ---------- checklist mode ----------
+  const MODE_KEY = "msm-mode";
+  const assumeDone = () => { try { return localStorage.getItem(MODE_KEY) === "assume"; } catch (e) { return false; } };
 
   // ---------- helpers ----------
   const pad = (n) => String(n).padStart(2, "0");
@@ -86,7 +94,12 @@
     if (!boxes.length || !article || article.querySelector(".msm-bar")) return;
 
     const stateKey = () => `msm:v2:${page}:${activeChar().id}`;
-    const load = () => store.get(stateKey(), { ticks: {}, skip: [] });
+    const load = () => { const s = store.get(stateKey(), {}); s.ticks = s.ticks || {}; s.miss = s.miss || {}; s.skip = s.skip || []; return s; };
+    // Record whether an item is done, in whichever mode is active.
+    const setDone = (s, it, done) => {
+      if (assumeDone()) s.miss[it.id] = { p: it.period, v: !done };
+      else s.ticks[it.id] = { p: it.period, v: done };
+    };
     const save = (s) => store.set(stateKey(), s);
 
     // Build an item model for every checkbox.
@@ -120,7 +133,7 @@
       it.skipBtn = btn;
       it.box.addEventListener("change", () => {
         const s = load();
-        s.ticks[it.id] = { p: it.period, v: it.box.checked };
+        setDone(s, it, it.box.checked);
         save(s);
         refresh(true);
       });
@@ -143,7 +156,7 @@
         const s = load();
         const live = mine.filter((it) => !s.skip.includes(it.id));
         const target = !live.every((it) => it.box.checked);
-        live.forEach((it) => { s.ticks[it.id] = { p: it.period, v: target }; });
+        live.forEach((it) => setDone(s, it, target));
         save(s);
         refresh(true);
       });
@@ -183,12 +196,47 @@
               : null)),
         h("button", { type: "button", class: "msm-btn", on: { click: addChar } }, "+ Add"),
         h("span", { class: "msm-bar__spacer" }),
-        h("label", { class: "msm-reset-pick", title: "When the boxes reset each day (your device's time)" },
-          h("span", { class: "msm-bar__label" }, "Resets at"),
-          resetSelect()),
-        h("button", { type: "button", class: "msm-btn msm-btn--quiet", title: `Untick everything for ${act.name} on this page`,
-          on: { click: resetTicks } }, "↺ Reset"),
+        h("button", { type: "button", class: "msm-gear", title: "Settings", "aria-label": "Settings",
+          on: { click: openSettings } }, "⚙"),
       );
+    }
+
+    // Settings modal: mode, reset time and the reset button live here.
+    const dialog = h("dialog", { class: "msm-dialog", "aria-label": "Checklist settings" });
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); }); // click backdrop to close
+    document.body.append(dialog);
+    function renderSettings() {
+      const act = activeChar();
+      const row = (title, hint, control) =>
+        h("label", { class: "msm-set" },
+          h("span", { class: "msm-set__text" }, h("strong", {}, title), h("small", {}, hint)),
+          control);
+      dialog.replaceChildren(
+        h("div", { class: "msm-dialog__head" },
+          h("strong", {}, "Settings"),
+          h("button", { type: "button", class: "msm-dialog__x", "aria-label": "Close", on: { click: () => dialog.close() } }, "×")),
+        row("Mode", "Tick things as you do them, or start with everything ticked and untick what you missed.", modeSelect()),
+        row("Resets at", "When days and weeks roll over, in your device's time.", resetSelect()),
+        h("div", { class: "msm-set" },
+          h("span", { class: "msm-set__text" }, h("strong", {}, `Reset ${act.name}`),
+            h("small", {}, assumeDone() ? "Mark everything done again on this page." : "Untick everything on this page.")),
+          h("button", { type: "button", class: "msm-btn msm-btn--quiet", on: { click: resetTicks } }, "↺ Reset")),
+        h("p", { class: "msm-dialog__foot" }, "Saved in this browser only."),
+      );
+    }
+    function openSettings() {
+      renderSettings();
+      if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
+    }
+    function modeSelect() {
+      const sel = h("select", { class: "msm-select", "aria-label": "Checklist mode",
+        on: { change: () => { try { localStorage.setItem(MODE_KEY, sel.value); } catch (e) {} refresh(); } } },
+        ...[["tick", "Tick when done"], ["assume", "Assume done"]].map(([v, label]) => {
+          const o = h("option", { value: v }, label);
+          if ((v === "assume") === assumeDone()) o.selected = true;
+          return o;
+        }));
+      return sel;
     }
     function resetSelect() {
       const cur = resetHour();
@@ -224,9 +272,12 @@
       refresh();
     }
     function resetTicks() {
-      if (!confirm(`Untick everything for ${activeChar().name}? Skipped items stay skipped.`)) return;
+      const assume = assumeDone();
+      if (!confirm(assume
+        ? `Mark everything done again for ${activeChar().name}? Skipped items stay skipped.`
+        : `Untick everything for ${activeChar().name}? Skipped items stay skipped.`)) return;
       const s = load();
-      s.ticks = {};
+      if (assume) s.miss = {}; else s.ticks = {};
       save(s);
       refresh();
     }
@@ -240,6 +291,18 @@
       const allDone = total > 0 && done === total;
       banner.className = "msm-banner";
       banner.replaceChildren();
+      if (assumeDone()) {
+        // Everything starts done here, so only flag what was unticked.
+        lastDone = null;
+        const missed = liveBySection.flatMap((x) => x.live.filter((it) => !it.box.checked));
+        banner.hidden = !missed.length;
+        if (missed.length) {
+          banner.classList.add("is-missed");
+          banner.append(h("strong", {}, `✗ ${missed.length} not done`),
+            ` for ${name}: ${missed.map((it) => it.label).join(", ")}.`);
+        }
+        return;
+      }
       if (allDone) {
         banner.classList.add("is-all");
         banner.append(h("strong", {}, `🍁 All done, ${name}!`), " Everything on the list is cleared. Go touch grass.");
@@ -274,11 +337,13 @@
     function refresh(justTicked) {
       items.forEach((it) => { it.period = periodFor(it.texts); });
       const s = load();
+      const assume = assumeDone();
       items.forEach((it) => {
-        const t = s.ticks[it.id];
-        it.box.checked = !!(t && t.p === it.period && t.v);
+        const valid = (x) => !!(x && x.p === it.period && x.v);
+        it.box.checked = assume ? !valid(s.miss[it.id]) : valid(s.ticks[it.id]);
         const sk = s.skip.includes(it.id);
         it.li.classList.toggle("msm-is-skipped", sk);
+        it.li.classList.toggle("msm-missed", assume && !sk && !it.box.checked);
         it.box.disabled = sk;
         it.skipBtn.textContent = sk ? "↺" : "⊘";
         it.skipBtn.title = sk ? "Bring this back" : "Skip this (grey it out)";
@@ -300,6 +365,7 @@
         return { name, live: l, done };
       });
       renderBar();
+      if (dialog.open) renderSettings();
       renderBanner(bySection, justTicked);
     }
 
