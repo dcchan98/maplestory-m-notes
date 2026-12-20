@@ -20,12 +20,17 @@
 //   "1/month"/"monthly" -> month, "thursday" -> week from Thu,
 //   "daily" -> day, "monday"/"weekly" -> week from Mon.
 // Reset time: a setting in the ⚙ modal picks the hour (device time) when days
-//   and weeks roll over. Default 00:00. Saved in localStorage["msm-reset-hour"].
+//   and weeks roll over. Saved in localStorage["msm-reset-hour"]. Until it is
+//   set (null), resets use device midnight and a notice above the bar says so;
+//   "OK" or × on the notice saves 00:00.
 (function () {
   // ---------- reset time ----------
   // The reader picks the hour (device time) when the checklist rolls over.
   const RESET_KEY = "msm-reset-hour";
-  const resetHour = () => { try { const v = parseInt(localStorage.getItem(RESET_KEY), 10); return v >= 0 && v < 24 ? v : 0; } catch (e) { return 0; } };
+  // null = never set (first-time reader): resets use device midnight and a notice asks them to confirm.
+  const savedResetHour = () => { try { const v = parseInt(localStorage.getItem(RESET_KEY), 10); return v >= 0 && v < 24 ? v : null; } catch (e) { return null; } };
+  const resetHour = () => savedResetHour() ?? 0;
+  const setResetHour = (hr) => { try { localStorage.setItem(RESET_KEY, String(hr)); } catch (e) {} };
   // "Now", shifted back by the reset hour, so a new day starts at that hour.
   const nowShifted = () => new Date(Date.now() - resetHour() * 3600000);
 
@@ -180,6 +185,21 @@
     const firstH2 = sections.length ? sections[0].h2 : items[0].li.closest("ul");
     firstH2.parentNode.insertBefore(bar, firstH2);
     bar.after(banner);
+    const notice = h("div", { class: "msm-notice", role: "note" });
+    bar.before(notice);
+    function renderNotice() {
+      notice.hidden = savedResetHour() !== null;
+      if (notice.hidden) return notice.replaceChildren();
+      const accept = () => { setResetHour(0); refresh(); };
+      notice.replaceChildren(
+        h("span", { class: "msm-notice__icon", "aria-hidden": "true" }, "⚠"),
+        h("span", { class: "msm-notice__text" },
+          h("strong", {}, "Resets at midnight on your device."),
+          " The checklist clears at 00:00 your time, which may not match your server. Change it in ",
+          h("button", { type: "button", class: "msm-notice__link", on: { click: openSettings } }, "⚙ Settings"), "."),
+        h("button", { type: "button", class: "msm-btn", on: { click: accept } }, "OK"),
+        h("button", { type: "button", class: "msm-notice__x", title: "Dismiss (keep device midnight)", "aria-label": "Dismiss", on: { click: accept } }, "×"));
+    }
 
     function renderBar() {
       const c = chars();
@@ -239,9 +259,10 @@
       return sel;
     }
     function resetSelect() {
-      const cur = resetHour();
+      const cur = savedResetHour();
       const sel = h("select", { class: "msm-select", "aria-label": "Daily reset time",
-        on: { change: () => { try { localStorage.setItem(RESET_KEY, sel.value); } catch (e) {} refresh(); } } },
+        on: { change: () => { if (sel.value !== "") setResetHour(sel.value); refresh(); } } },
+        cur === null ? h("option", { value: "", selected: "" }, "Not set (00:00)") : null,
         ...Array.from({ length: 24 }, (_, hr) => {
           const o = h("option", { value: String(hr) }, pad(hr) + ":00");
           if (hr === cur) o.selected = true;
@@ -365,6 +386,7 @@
         return { name, live: l, done };
       });
       renderBar();
+      renderNotice();
       if (dialog.open) renderSettings();
       renderBanner(bySection, justTicked);
     }

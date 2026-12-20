@@ -106,8 +106,10 @@ Useful syntax (MkDocs Material):
   (start unticked) and *Assume done* (start ticked, untick what you missed).
   Saved in `localStorage["msm-mode"]`; each mode keeps its own state.
 - Reset timing: a **Resets at** setting (⚙) picks the hour (device
-  time, default 00:00) when days and weeks roll over. Saved in
-  `localStorage["msm-reset-hour"]`.
+  time) when days and weeks roll over. Saved in
+  `localStorage["msm-reset-hour"]`. Unset (null) on a first visit: resets use
+  device midnight and a notice above the bar asks the reader to confirm
+  (OK or × saves 00:00).
 - All state is in the reader's `localStorage` (keys starting `msm`). No server.
 - Callouts: `!!! tip "Title"` / `!!! warning` / `!!! note` (indent body 4 spaces).
 - Tables, `???` collapsible blocks, `=== "Tab"` content tabs.
