@@ -15,9 +15,10 @@
 //   (stored separately as misses, so each mode keeps its own state).
 // Reset: clears the current character's ticks (or misses) on this page.
 // Timer: a count-up stopwatch under the bar (Start / Finish). Finish is
-//   locked until every non-skipped Daily item is ticked. The best time
-//   this calendar month is kept per character; a new month starts fresh.
-//   A running timer survives reloads. Saved in localStorage["msm-timer:..."].
+//   locked until every character has every non-skipped Daily item ticked.
+//   One shared run and one best time this calendar month for all characters;
+//   a new month starts fresh. A running timer survives reloads.
+//   Saved in localStorage["msm-timer:<page>"].
 // Finish: a banner at the top celebrates when a section (or everything) is done.
 // Resets: a tick clears itself when its period rolls over. The period comes
 //   from the item's text, then the group title, then the "## " heading:
@@ -192,10 +193,19 @@
     // ---------- run timer ----------
     const timerEl = h("div", { class: "msm-timer" });
     bar.after(timerEl);
-    const timerKey = () => `msm-timer:${page}:${activeChar().id}`;
+    // One shared run for all characters on this page.
+    const timerKey = () => `msm-timer:${page}`;
     const monthKey = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1); };
     const loadTimer = () => {
-      const t = store.get(timerKey(), {});
+      let t = store.get(timerKey(), null);
+      if (!t) {
+        // First run after the switch from per-character timers: keep the fastest best this month.
+        t = {};
+        chars().list.forEach((ch) => {
+          const old = store.get(`msm-timer:${page}:${ch.id}`, null);
+          if (old && old.best && old.best.m === monthKey() && (!t.best || old.best.ms < t.best.ms)) t.best = old.best;
+        });
+      }
       if (!t.best || t.best.m !== monthKey()) t.best = null; // best resets monthly
       return t;
     };
@@ -205,12 +215,21 @@
       return (hh ? hh + ":" + pad(mm) : mm) + ":" + pad(ss);
     };
     let timerFlash = "";
-    // The run only counts once every (non-skipped) Daily box is ticked.
-    const dailyLeft = () => {
-      const skip = load().skip;
+    // The run only counts once every character has every (non-skipped) Daily box ticked.
+    const dailyLeftByChar = () => {
       const daily = sections.find((x) => /daily/i.test(x.name)) || sections[0];
-      return (daily ? daily.mine : items).filter((it) => !skip.includes(it.id) && !it.box.checked).length;
+      const list = daily ? daily.mine : items;
+      const assume = assumeDone();
+      return chars().list.map((ch) => {
+        const s = store.get(`msm:v2:${page}:${ch.id}`, {});
+        const ticks = s.ticks || {}, miss = s.miss || {}, skip = s.skip || [];
+        const valid = (x, it) => !!(x && x.p === it.period && x.v);
+        const left = list.filter((it) => !skip.includes(it.id) &&
+          !(assume ? !valid(miss[it.id], it) : valid(ticks[it.id], it))).length;
+        return { name: ch.name, left };
+      }).filter((x) => x.left > 0);
     };
+    const dailyLeft = () => dailyLeftByChar().reduce((a, x) => a + x.left, 0);
     function renderTimer() {
       const t = loadTimer();
       const running = typeof t.start === "number";
@@ -221,9 +240,10 @@
         clock,
         running
           ? (() => {
-              const left = dailyLeft();
+              const by = dailyLeftByChar();
+              const left = by.reduce((a, x) => a + x.left, 0);
               const b = h("button", { type: "button", class: "msm-timer__go is-stop", on: { click: finishTimer },
-                title: left ? `Tick the ${left} Daily item${left > 1 ? "s" : ""} left to finish` : "Stop the clock" },
+                title: left ? "Daily items left: " + by.map((x) => `${x.name} ${x.left}`).join(", ") : "Stop the clock" },
                 left ? `■ ${left} left` : "■ Finish");
               b.disabled = left > 0;
               return b;
@@ -293,7 +313,7 @@
         ...c.list.map((ch) =>
           h("span", { class: "msm-chip" + (ch.id === act.id ? " is-active" : "") },
             h("button", { type: "button", class: "msm-chip__name", title: `Switch to ${ch.name}`,
-              on: { click: () => { const cc = chars(); cc.active = ch.id; saveChars(cc); timerFlash = ""; refresh(); } } }, ch.name),
+              on: { click: () => { const cc = chars(); cc.active = ch.id; saveChars(cc); refresh(); } } }, ch.name),
             c.list.length > 1
               ? h("button", { type: "button", class: "msm-chip__x", title: `Remove ${ch.name}`, "aria-label": `Remove ${ch.name}`,
                   on: { click: () => removeChar(ch) } }, "×")
