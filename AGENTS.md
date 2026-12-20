@@ -103,7 +103,7 @@ Useful syntax (MkDocs Material):
   identified by their **bold** name, so renaming an item's bold text resets
   its saved tick/skip state.
 - Timer: a count-up stopwatch under the character bar (▶ Start / ■ Finish,
-  × cancels). Best time this calendar month is kept per character and page in
+  × cancels). Finish stays locked until every non-skipped Daily item is ticked. Best time this calendar month is kept per character and page in
   `localStorage["msm-timer:<page>:<char>"]`; a new month starts fresh.
 - Mode: a **Mode** setting (⚙ in the header) switches between *Tick when done*
   (start unticked) and *Assume done* (start ticked, untick what you missed).

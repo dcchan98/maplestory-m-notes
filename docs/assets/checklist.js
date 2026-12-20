@@ -14,7 +14,8 @@
 //   "Assume done" starts everything ticked; untick what you didn't do
 //   (stored separately as misses, so each mode keeps its own state).
 // Reset: clears the current character's ticks (or misses) on this page.
-// Timer: a count-up stopwatch under the bar (Start / Finish). The best time
+// Timer: a count-up stopwatch under the bar (Start / Finish). Finish is
+//   locked until every non-skipped Daily item is ticked. The best time
 //   this calendar month is kept per character; a new month starts fresh.
 //   A running timer survives reloads. Saved in localStorage["msm-timer:..."].
 // Finish: a banner at the top celebrates when a section (or everything) is done.
@@ -204,6 +205,12 @@
       return (hh ? hh + ":" + pad(mm) : mm) + ":" + pad(ss);
     };
     let timerFlash = "";
+    // The run only counts once every (non-skipped) Daily box is ticked.
+    const dailyLeft = () => {
+      const skip = load().skip;
+      const daily = sections.find((x) => /daily/i.test(x.name)) || sections[0];
+      return (daily ? daily.mine : items).filter((it) => !skip.includes(it.id) && !it.box.checked).length;
+    };
     function renderTimer() {
       const t = loadTimer();
       const running = typeof t.start === "number";
@@ -213,7 +220,14 @@
         h("span", { class: "msm-timer__icon", "aria-hidden": "true" }, "⏱"),
         clock,
         running
-          ? h("button", { type: "button", class: "msm-timer__go is-stop", on: { click: finishTimer } }, "■ Finish")
+          ? (() => {
+              const left = dailyLeft();
+              const b = h("button", { type: "button", class: "msm-timer__go is-stop", on: { click: finishTimer },
+                title: left ? `Tick the ${left} Daily item${left > 1 ? "s" : ""} left to finish` : "Stop the clock" },
+                left ? `■ ${left} left` : "■ Finish");
+              b.disabled = left > 0;
+              return b;
+            })()
           : h("button", { type: "button", class: "msm-timer__go", on: { click: startTimer } }, "▶ Start"),
         running ? h("button", { type: "button", class: "msm-timer__x", title: "Cancel this run", "aria-label": "Cancel this run", on: { click: cancelTimer } }, "×") : null,
         h("span", { class: "msm-timer__spacer" }),
@@ -231,7 +245,7 @@
     }
     function finishTimer() {
       const t = loadTimer();
-      if (typeof t.start !== "number") return;
+      if (typeof t.start !== "number" || dailyLeft() > 0) return;
       const ms = Date.now() - t.start;
       t.start = null;
       t.last = ms;

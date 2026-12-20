@@ -125,6 +125,7 @@
 }
 .msm-timer__go.is-stop { background: #2e9d5b; }
 .msm-timer__go:hover { filter: brightness(1.08); }
+.msm-timer__go:disabled { cursor: not-allowed; background: var(--md-default-fg-color--lighter); filter: none; }
 .msm-timer__x { font-size: 1rem; line-height: 1; background: none; border: 0; cursor: pointer; color: var(--md-default-fg-color--light); }
 .msm-timer__x:hover { color: #d9534f; }
 .msm-timer__spacer { flex: 1; }
