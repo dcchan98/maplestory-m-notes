@@ -37,7 +37,6 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
     - [ ] **Sweep Dimension Invasion**: 3 free entries <small>(don't stack)</small>
     - [ ] **Sweep Daily Quests** <small>(Symbols)</small>
     - [ ] **Take AB** <small>(Auto Battle)</small>
-    - [ ] **Maple Home Auto Battle**
 
 ???+ info "Guild"
 
@@ -110,6 +109,16 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
 ???+ tip "Events"
 
     - [ ] **Events**: do today's event tasks, see [Mapletown Events](https://forum.nexon.com/MapleStoryMGlobal/board_list?board=2692)
+    - [ ] **Attendance event**
+
+???+ note "Rewards"
+
+    - [ ] **Attendance reward**
+    - [ ] **Rest reward**
+
+???+ success "Maple Home"
+
+    - [ ] **Maple Home Auto Battle**
 
 ## Weekly
 
