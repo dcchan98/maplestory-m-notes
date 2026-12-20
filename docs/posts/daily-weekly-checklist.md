@@ -32,6 +32,7 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
     - [ ] **Sweep Daily Dungeon**: 3 free tickets <small>(up to 10 tickets at once)</small>
     - [ ] **Sweep Elite Dungeon**: Enhancement Powder + gear
     - [ ] **Sweep Dimension Invasion**: 3 free entries <small>(don't stack)</small>
+    - [ ] **Sweep Daily Quests** <small>(Symbols)</small>
     - [ ] **Take AB** <small>(Auto Battle)</small>
     - [ ] **Maple Home Auto Battle**
 
