@@ -32,6 +32,7 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
     - [ ] **Sweep Elite Dungeon**: Enhancement Powder + gear
     - [ ] **Sweep Dimension Invasion**: 3 free entries <small>(don't stack)</small>
     - [ ] **Take AB** <small>(Auto Battle)</small>
+    - [ ] **Maple Home Auto Battle**
 
 ???+ info "Guild"
 
