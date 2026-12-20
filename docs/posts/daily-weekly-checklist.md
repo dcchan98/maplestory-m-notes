@@ -78,6 +78,7 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
     - [ ] **Sacred Symbol Dungeon**: 3 entries per character <small>(after "Brave Niniel" quest)</small>
     - [ ] **Pharaoh's Treasure**: 10 entries **per world** <small>(170 Star Force, no Auto-Battle)</small>
     - [ ] **Sharenian's Culvert**: set your best score Mon–Sun <small>(guild members, closed Sun 23:50–00:00)</small>
+    - [ ] **Hairos Seal**
 
 ???+ failure "Bosses · Thursday reset"
 
