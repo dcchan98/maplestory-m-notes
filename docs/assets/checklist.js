@@ -237,6 +237,8 @@
       timerEl.classList.toggle("is-running", running);
       timerEl.replaceChildren(...[
         h("span", { class: "msm-timer__icon", "aria-hidden": "true" }, "⏱"),
+        h("span", { class: "msm-timer__label", title: "Times the Daily section, across all characters" },
+          "Dailies", h("small", {}, "all characters")),
         clock,
         running
           ? (() => {

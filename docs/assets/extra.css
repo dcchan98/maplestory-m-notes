@@ -118,6 +118,11 @@
 .msm-timer.is-running { border-color: var(--md-primary-fg-color); background: var(--md-accent-fg-color--transparent); }
 .msm-timer.pop { animation: msm-pop .45s ease-out; }
 .msm-timer__icon { font-size: .9rem; }
+.msm-timer__label {
+  display: inline-flex; flex-direction: column; line-height: 1.15; font-size: .6rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .12em; color: var(--md-default-fg-color--light);
+}
+.msm-timer__label small { font-size: .5rem; font-weight: 400; letter-spacing: .06em; text-transform: none; }
 .msm-timer__clock { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3.2em; }
 .msm-timer__go {
   font: inherit; font-weight: 700; padding: .2rem .7rem; border-radius: 1rem; cursor: pointer; border: 0;
