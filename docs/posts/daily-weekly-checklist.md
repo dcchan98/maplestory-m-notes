@@ -13,6 +13,7 @@ Everything worth clearing in **MapleStory M (Global)**, in two main groups: **Da
 Tick boxes as you go. They're saved in your browser and clear themselves when the reset rolls over.
 Tap a group title to fold it, or use **all** to tick the whole group.
 Prefer not to tick everything? Tap **⚙** at the top of the page and set **Mode** to *Assume done*: every box starts ticked and you untick only what you missed.
+Race yourself: hit **▶ Start** on the timer, **■ Finish** when you're done, and try to beat your best this month.
 Add your characters to track each one separately, and hit **⊘** on anything you don't do to grey it out.
 
 <!-- more -->

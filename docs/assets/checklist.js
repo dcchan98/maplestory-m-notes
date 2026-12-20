@@ -14,6 +14,9 @@
 //   "Assume done" starts everything ticked; untick what you didn't do
 //   (stored separately as misses, so each mode keeps its own state).
 // Reset: clears the current character's ticks (or misses) on this page.
+// Timer: a count-up stopwatch under the bar (Start / Finish). The best time
+//   this calendar month is kept per character; a new month starts fresh.
+//   A running timer survives reloads. Saved in localStorage["msm-timer:..."].
 // Finish: a banner at the top celebrates when a section (or everything) is done.
 // Resets: a tick clears itself when its period rolls over. The period comes
 //   from the item's text, then the group title, then the "## " heading:
@@ -185,6 +188,73 @@
     const firstH2 = sections.length ? sections[0].h2 : items[0].li.closest("ul");
     firstH2.parentNode.insertBefore(bar, firstH2);
     bar.after(banner);
+    // ---------- run timer ----------
+    const timerEl = h("div", { class: "msm-timer" });
+    bar.after(timerEl);
+    const timerKey = () => `msm-timer:${page}:${activeChar().id}`;
+    const monthKey = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1); };
+    const loadTimer = () => {
+      const t = store.get(timerKey(), {});
+      if (!t.best || t.best.m !== monthKey()) t.best = null; // best resets monthly
+      return t;
+    };
+    const fmt = (ms) => {
+      const sec = Math.max(0, Math.floor(ms / 1000));
+      const hh = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
+      return (hh ? hh + ":" + pad(mm) : mm) + ":" + pad(ss);
+    };
+    let timerFlash = "";
+    function renderTimer() {
+      const t = loadTimer();
+      const running = typeof t.start === "number";
+      const clock = h("span", { class: "msm-timer__clock" }, fmt(running ? Date.now() - t.start : t.last || 0));
+      timerEl.classList.toggle("is-running", running);
+      timerEl.replaceChildren(...[
+        h("span", { class: "msm-timer__icon", "aria-hidden": "true" }, "⏱"),
+        clock,
+        running
+          ? h("button", { type: "button", class: "msm-timer__go is-stop", on: { click: finishTimer } }, "■ Finish")
+          : h("button", { type: "button", class: "msm-timer__go", on: { click: startTimer } }, "▶ Start"),
+        running ? h("button", { type: "button", class: "msm-timer__x", title: "Cancel this run", "aria-label": "Cancel this run", on: { click: cancelTimer } }, "×") : null,
+        h("span", { class: "msm-timer__spacer" }),
+        timerFlash ? h("span", { class: "msm-timer__flash" }, timerFlash) : null,
+        h("span", { class: "msm-timer__best" }, "Best this month ", h("strong", {}, t.best ? fmt(t.best.ms) : "—")),
+      ].filter((x) => x != null));
+      timerEl._clock = running ? () => { clock.textContent = fmt(Date.now() - t.start); } : null;
+    }
+    function startTimer() {
+      const t = loadTimer();
+      t.start = Date.now();
+      timerFlash = "";
+      store.set(timerKey(), t);
+      renderTimer();
+    }
+    function finishTimer() {
+      const t = loadTimer();
+      if (typeof t.start !== "number") return;
+      const ms = Date.now() - t.start;
+      t.start = null;
+      t.last = ms;
+      const isBest = !t.best || ms < t.best.ms;
+      if (isBest) t.best = { m: monthKey(), ms };
+      store.set(timerKey(), t);
+      timerFlash = isBest ? "🏆 New best!" : `+${fmt((Math.floor(ms / 1000) - Math.floor(t.best.ms / 1000)) * 1000)} off best`;
+      renderTimer();
+      if (isBest) timerEl.classList.remove("pop"), void timerEl.offsetWidth, timerEl.classList.add("pop");
+    }
+    function cancelTimer() {
+      const t = loadTimer();
+      t.start = null;
+      timerFlash = "";
+      store.set(timerKey(), t);
+      renderTimer();
+    }
+    clearInterval(window.__msmClock);
+    window.__msmClock = setInterval(() => {
+      if (!document.body.contains(timerEl)) return clearInterval(window.__msmClock);
+      if (timerEl._clock) timerEl._clock();
+    }, 1000);
+
     const notice = h("div", { class: "msm-notice", role: "note" });
     bar.before(notice);
     function renderNotice() {
@@ -209,7 +279,7 @@
         ...c.list.map((ch) =>
           h("span", { class: "msm-chip" + (ch.id === act.id ? " is-active" : "") },
             h("button", { type: "button", class: "msm-chip__name", title: `Switch to ${ch.name}`,
-              on: { click: () => { const cc = chars(); cc.active = ch.id; saveChars(cc); refresh(); } } }, ch.name),
+              on: { click: () => { const cc = chars(); cc.active = ch.id; saveChars(cc); timerFlash = ""; refresh(); } } }, ch.name),
             c.list.length > 1
               ? h("button", { type: "button", class: "msm-chip__x", title: `Remove ${ch.name}`, "aria-label": `Remove ${ch.name}`,
                   on: { click: () => removeChar(ch) } }, "×")
@@ -392,6 +462,7 @@
       });
       renderBar();
       renderNotice();
+      renderTimer();
       if (dialog.open) renderSettings();
       renderBanner(bySection, justTicked);
     }
