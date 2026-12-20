@@ -193,6 +193,10 @@
     // ---------- run timer ----------
     const timerEl = h("div", { class: "msm-timer" });
     bar.after(timerEl);
+    document.body.classList.add("msm-has-timer");
+    // Material positions "Back to top" with an inline style; push it below the sticky timer.
+    if (window.ResizeObserver) new ResizeObserver(() =>
+      document.body.style.setProperty("--msm-timer-h", timerEl.offsetHeight + "px")).observe(timerEl);
     // One shared run for all characters on this page.
     const timerKey = () => `msm-timer:${page}`;
     const monthKey = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1); };
@@ -216,7 +220,7 @@
     };
     let timerFlash = "";
     // The run only counts once every character has every (non-skipped) Daily box ticked.
-    const dailyLeftByChar = () => {
+    const dailyByChar = () => {
       const daily = sections.find((x) => /daily/i.test(x.name)) || sections[0];
       const list = daily ? daily.mine : items;
       const assume = assumeDone();
@@ -226,9 +230,10 @@
         const valid = (x, it) => !!(x && x.p === it.period && x.v);
         const left = list.filter((it) => !skip.includes(it.id) &&
           !(assume ? !valid(miss[it.id], it) : valid(ticks[it.id], it))).length;
-        return { name: ch.name, left };
-      }).filter((x) => x.left > 0);
+        return { id: ch.id, name: ch.name, left };
+      });
     };
+    const dailyLeftByChar = () => dailyByChar().filter((x) => x.left > 0);
     const dailyLeft = () => dailyLeftByChar().reduce((a, x) => a + x.left, 0);
     function renderTimer() {
       const t = loadTimer();
@@ -252,11 +257,24 @@
             })()
           : h("button", { type: "button", class: "msm-timer__go", on: { click: startTimer } }, "▶ Start"),
         running ? h("button", { type: "button", class: "msm-timer__x", title: "Cancel this run", "aria-label": "Cancel this run", on: { click: cancelTimer } }, "×") : null,
+        charProgress(),
         h("span", { class: "msm-timer__spacer" }),
         timerFlash ? h("span", { class: "msm-timer__flash" }, timerFlash) : null,
         h("span", { class: "msm-timer__best" }, "Best this month ", h("strong", {}, t.best ? fmt(t.best.ms) : "—")),
       ].filter((x) => x != null));
       timerEl._clock = running ? () => { clock.textContent = fmt(Date.now() - t.start); } : null;
+    }
+    // One chip per character: ✓ when their dailies are done, otherwise what's left. Tap to switch.
+    function charProgress() {
+      const all = dailyByChar();
+      if (all.length < 2) return null;
+      const act = activeChar().id;
+      return h("span", { class: "msm-timer__chars" }, ...all.map((c) =>
+        h("button", { type: "button", class: "msm-pchip" + (c.left ? "" : " is-done") + (c.id === act ? " is-active" : ""),
+          title: c.left ? `${c.name}: ${c.left} Daily item${c.left > 1 ? "s" : ""} left` : `${c.name}: dailies done`,
+          on: { click: () => { const cc = chars(); cc.active = c.id; saveChars(cc); refresh(); } } },
+          c.left ? h("span", { class: "msm-pchip__n" }, String(c.left)) : h("span", { class: "msm-pchip__n" }, "✓"),
+          c.name)));
     }
     function startTimer() {
       const t = loadTimer();

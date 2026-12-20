@@ -102,7 +102,9 @@ Useful syntax (MkDocs Material):
   and a finish banner. Items are
   identified by their **bold** name, so renaming an item's bold text resets
   its saved tick/skip state.
-- Timer: a count-up stopwatch under the character bar (▶ Start / ■ Finish,
+- Timer: a count-up stopwatch under the character bar (sticky, follows scrolling;
+  with 2+ characters it shows a chip per character: ✓ when their dailies are done,
+  otherwise how many are left, tap to switch) (▶ Start / ■ Finish,
   × cancels), shared by all characters. Finish stays locked until every
   character has every non-skipped Daily item ticked. One best time this
   calendar month in `localStorage["msm-timer:<page>"]`; a new month starts fresh.
