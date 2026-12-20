@@ -50,4 +50,5 @@ markdown_extensions:
 
 nav:
   - Posts: index.md
+  - Account Checklist: account-checklist.md
   - About: about.md

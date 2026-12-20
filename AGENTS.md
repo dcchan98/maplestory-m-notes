@@ -56,7 +56,8 @@ Notes:
 
 ## 2. How to write a post
 
-Posts live in `docs/posts/`. One markdown file per post:
+Posts live in `docs/posts/`. Account-wide items (not tied to one character)
+go on `docs/account-checklist.md`, a top-level page in the nav. One markdown file per post:
 
 ```markdown
 ---
