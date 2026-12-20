@@ -47,6 +47,7 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
 
 ???+ danger "Daily bosses"
 
+    - [ ] **Switch to drop rate gear**
     - [ ] **Expedition**: 4 clears shared across Zakum / Horntail / Pink Bean / Corrupted Empress Cygnus <small>(failed runs don't count)</small>
     - [ ] **Von Leon** <small>(1/day)</small>
     - [ ] **Hilla** <small>(1/day)</small>
