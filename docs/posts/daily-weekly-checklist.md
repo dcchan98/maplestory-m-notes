@@ -14,7 +14,7 @@ Tick boxes as you go. They're saved in your browser and clear themselves when th
 Tap a group title to fold it, or use **all** to tick the whole group.
 Prefer not to tick everything? Tap **⚙** at the top of the page and set **Mode** to *Assume done*: every box starts ticked and you untick only what you missed.
 Race yourself: hit **▶ Start** on the timer, **■ Finish** once every character's Daily boxes are ticked, and try to beat your best this month. Each character's chip shows their lap time.
-Things that aren't tied to one character (like events) live on the [Account Checklist](../account-checklist.md).
+Things that aren't tied to one character (like events) are under **★ Account** in the character bar.
 Add your characters to track each one separately, and hit **⊘** on anything you don't do to grey it out.
 
 <!-- more -->
@@ -23,6 +23,8 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
     The official guides say resets happen at **midnight (00:00)** server time but don't name a time zone.
     Tap **⚙** at the top of the page and set **Resets at** to when your server resets in *your* time
     (check the in-game counters once). Days and weeks roll over at that hour, and it's saved in your browser.
+
+<div class="msm-char-only" markdown>
 
 ## Daily
 
@@ -98,6 +100,23 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
     - [ ] **Chaos Von Bon**
     - [ ] **Chaos Crimson Queen**
     - [ ] **Chaos Vellum**
+
+</div>
+
+<div class="msm-account-only" markdown>
+
+## Daily
+
+???+ tip "Events"
+
+    - [ ] **Events**: do today's event tasks, see [Mapletown Events](https://forum.nexon.com/MapleStoryMGlobal/board_list?board=2692)
+
+## Weekly
+
+!!! note "Nothing here yet"
+    Account-wide weekly items will go here.
+
+</div>
 
 ## Notes
 

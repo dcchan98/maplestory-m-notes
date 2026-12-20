@@ -57,9 +57,11 @@ Notes:
 ## 2. How to write a post
 
 Posts live in `docs/posts/`. Account-wide items (not tied to one character)
-go on `docs/account-checklist.md`, a top-level page in the nav. It has
-`<div class="msm-shared"></div>`: its ticks are saved once for the account
-(not per character) and it has no timer; its notes stay per character. One markdown file per post:
+go in the checklist post inside `<div class="msm-account-only" markdown>`
+(character items are inside `<div class="msm-char-only" markdown>`). They
+show when the fixed **★ Account** entry in the character bar is selected
+(it can't be removed); ticks are saved under the `_account` id. Account items
+don't count towards the timer. One markdown file per post:
 
 ```markdown
 ---
@@ -123,8 +125,8 @@ Useful syntax (MkDocs Material):
   device midnight and a notice above the bar asks the reader to confirm
   (OK or × saves 00:00).
 - Notes: put `<div class="msm-notes"></div>` (blank lines around it) where a
-  per-character to-do box should go. Every checklist page, the Account page
-  included, has one under a `## Notes` heading. Notes never reset and don't count
+  per-character to-do box should go (★ Account has its own notes too). Every
+  checklist page has one under a `## Notes` heading. Notes never reset and don't count
   in totals or the timer. A page with notes but no checklist still gets the
   character bar. Saved in `localStorage["msm-notes:<page>:<char>"]`.
 - All state is in the reader's `localStorage` (keys starting `msm`). No server.

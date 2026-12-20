@@ -20,7 +20,10 @@
 //   their last Daily box is ticked and shown on their chip. Runs this calendar
 //   month are kept (best = fastest, new month starts fresh); Settings can
 //   clear today's runs. A running timer survives reloads.
-//   Saved in localStorage["msm-timer:<page>"].
+//   Saved in localStorage["msm-timer:<page>"]. Runs under 5 s aren't recorded.
+// Account: a fixed "★ Account" entry in the character bar (can't be removed).
+//   Selecting it shows <div class="msm-account-only"> content instead of
+//   <div class="msm-char-only"> content; its ticks are saved under "_account".
 // Finish: a banner at the top celebrates when a section (or everything) is done.
 // Resets: a tick clears itself when its period rolls over. The period comes
 //   from the item's text, then the group title, then the "## " heading:
@@ -96,7 +99,11 @@
     return { list: [{ id: "main", name: "Main" }], active: "main" };
   }
   const saveChars = (c) => store.set(CHARS_KEY, c);
-  const activeChar = () => { const c = chars(); return c.list.find((x) => x.id === c.active) || c.list[0]; };
+  // "Account" is a fixed, undeletable entry in the bar for things not tied to one character.
+  // It isn't in chars().list, so the timer and its chips only cover real characters.
+  const ACCOUNT = { id: "_account", name: "Account" };
+  const isAccount = () => chars().active === ACCOUNT.id;
+  const activeChar = () => { const c = chars(); return c.active === ACCOUNT.id ? ACCOUNT : c.list.find((x) => x.id === c.active) || c.list[0]; };
 
   // ---------- character bar (shared by every page that uses characters) ----------
   function renderBar(bar, onChange) {
@@ -104,6 +111,9 @@
     const act = activeChar();
     bar.replaceChildren(
       h("span", { class: "msm-bar__label" }, "Character"),
+      h("span", { class: "msm-chip msm-chip--account" + (act.id === ACCOUNT.id ? " is-active" : "") },
+        h("button", { type: "button", class: "msm-chip__name", title: "Account-wide dailies and weeklies (not tied to one character)",
+          on: { click: () => { const cc = chars(); cc.active = ACCOUNT.id; saveChars(cc); onChange(); } } }, "★ Account")),
       ...c.list.map((ch) =>
         h("span", { class: "msm-chip" + (ch.id === act.id ? " is-active" : "") },
           h("button", { type: "button", class: "msm-chip__name", title: `Switch to ${ch.name}`,
@@ -207,11 +217,10 @@
     if (!boxes.length) { if (marker) initNotesOnly(page, marker); return; }
     const notes = marker ? notesWidget(marker, page) : null;
 
-    // A page with <div class="msm-shared"></div> keeps one set of ticks for the whole
-    // account (not per character) and has no timer. Notes there stay per character.
-    const shared = !!document.querySelector(".md-typeset .msm-shared");
-    const stateKey = () => `msm:v2:${page}:${shared ? "_account" : activeChar().id}`;
-    const who = () => (shared ? "your account" : activeChar().name);
+    // Items inside <div class="msm-account-only"> belong to the Account entry; the rest to characters.
+    const scope = () => (isAccount() ? "account" : "char");
+    const stateKey = () => `msm:v2:${page}:${activeChar().id}`;
+    const who = () => activeChar().name;
     const load = () => { const s = store.get(stateKey(), {}); s.ticks = s.ticks || {}; s.miss = s.miss || {}; s.skip = s.skip || []; return s; };
     // Record whether an item is done, in whichever mode is active.
     const setDone = (s, it, done) => {
@@ -233,7 +242,7 @@
       if (seen[id] > 1) id += "-" + seen[id];
       box.disabled = false;
       const texts = [li.textContent, title, h2 ? h2.textContent : ""];
-      return { box, li, group, h2, label, id, texts, period: periodFor(texts) };
+      return { box, li, group, h2, label, id, texts, period: periodFor(texts), scope: li.closest(".msm-account-only") ? "account" : "char" };
     });
 
     // Per-item skip / unskip toggle.
@@ -289,20 +298,20 @@
       if (!mine.length) return;
       const badge = h("span", { class: "msm-section-count" });
       h2.insertBefore(badge, h2.querySelector(".headerlink"));
-      sections.push({ h2, mine, badge, name: h2.firstChild.textContent.trim() });
+      sections.push({ h2, mine, badge, name: h2.firstChild.textContent.trim(), scope: mine[0].scope });
     });
 
     // Character bar + finish banner, above the first checklist section.
     const bar = h("div", { class: "msm-bar" });
     const banner = h("div", { class: "msm-banner", role: "status", "aria-live": "polite" });
-    const firstH2 = sections.length ? sections[0].h2 : items[0].li.closest("ul");
+    let firstH2 = sections.length ? sections[0].h2 : items[0].li.closest("ul");
+    firstH2 = firstH2.closest(".msm-char-only, .msm-account-only") || firstH2; // keep the bar outside the swappable blocks
     firstH2.parentNode.insertBefore(bar, firstH2);
     bar.after(banner);
     // ---------- run timer ----------
     const timerEl = h("div", { class: "msm-timer" });
     bar.after(timerEl);
-    timerEl.hidden = shared;
-    if (!shared) document.body.classList.add("msm-has-timer");
+    document.body.classList.add("msm-has-timer");
     // Sticky timer sits just under the header, whose height changes with the sticky tabs row.
     const header = document.querySelector(".md-header");
     if (header && window.ResizeObserver) new ResizeObserver(() =>
@@ -343,7 +352,8 @@
     let timerFlash = "";
     // The run only counts once every character has every (non-skipped) Daily box ticked.
     const dailyByChar = () => {
-      const daily = sections.find((x) => /daily/i.test(x.name)) || sections[0];
+      const charSections = sections.filter((x) => x.scope === "char");
+      const daily = charSections.find((x) => /daily/i.test(x.name)) || charSections[0];
       const list = daily ? daily.mine : items;
       const assume = assumeDone();
       return chars().list.map((ch) => {
@@ -376,7 +386,6 @@
       return out;
     }
     function renderTimer() {
-      if (shared) return;
       const t = loadTimer();
       updateLaps(t);
       const running = typeof t.start === "number";
@@ -437,6 +446,7 @@
       const t = loadTimer();
       if (typeof t.start !== "number" || dailyLeft() > 0) return;
       const ms = Date.now() - t.start;
+      if (ms < 5000) { timerFlash = "Too quick to count"; return cancelTimer(true); } // e.g. Start then Finish by accident
       updateLaps(t);
       t.start = null;
       t.last = ms;
@@ -452,11 +462,11 @@
       renderTimer();
       if (isBest) timerEl.classList.remove("pop"), void timerEl.offsetWidth, timerEl.classList.add("pop");
     }
-    function cancelTimer() {
+    function cancelTimer(keepFlash) {
       const t = loadTimer();
       t.start = null;
       t.laps = {};
-      timerFlash = "";
+      if (keepFlash !== true) timerFlash = "";
       saveTimer(t);
       renderTimer();
     }
@@ -513,10 +523,10 @@
         row("Mode", "Tick things as you do them, or start with everything ticked and untick what you missed.", modeSelect()),
         row("Resets at", "When days and weeks roll over, in your device's time.", resetSelect()),
         h("div", { class: "msm-set" },
-          h("span", { class: "msm-set__text" }, h("strong", {}, shared ? "Reset account" : `Reset ${act.name}`),
+          h("span", { class: "msm-set__text" }, h("strong", {}, `Reset ${act.name}`),
             h("small", {}, assumeDone() ? "Mark everything done again on this page." : "Untick everything on this page.")),
           h("button", { type: "button", class: "msm-btn msm-btn--quiet", on: { click: resetTicks } }, "↺ Reset")),
-        shared ? null : h("div", { class: "msm-set" },
+        h("div", { class: "msm-set" },
           h("span", { class: "msm-set__text" }, h("strong", {}, "Clear today's time"),
             h("small", {}, "Logged a bad run? Wipe today's Dailies time and start again.")),
           h("button", { type: "button", class: "msm-btn msm-btn--quiet", on: { click: clearToday } }, "⌫ Clear")),
@@ -591,7 +601,7 @@
       }
       if (allDone) {
         banner.classList.add("is-all");
-        banner.append(h("strong", {}, shared ? "🍁 All done!" : `🍁 All done, ${name}!`), " Everything on the list is cleared. Go touch grass.");
+        banner.append(h("strong", {}, `🍁 All done, ${name}!`), " Everything on the list is cleared. Go touch grass.");
       } else if (doneSections.length) {
         banner.classList.add("is-some");
         banner.append(h("strong", {}, `✓ ${doneSections.map((x) => x.name).join(" & ")} done`),
@@ -621,6 +631,7 @@
     }
 
     function refresh(justTicked) {
+      document.body.classList.toggle("msm-view-account", isAccount());
       items.forEach((it) => { it.period = periodFor(it.texts); });
       const s = load();
       const assume = assumeDone();
@@ -643,7 +654,7 @@
         group.classList.toggle("msm-done", l.length > 0 && done === l.length);
         group.classList.toggle("msm-empty", l.length === 0);
       });
-      const bySection = sections.map(({ mine, badge, name }) => {
+      const bySection = sections.filter((x) => x.scope === scope()).map(({ mine, badge, name }) => {
         const l = live(mine);
         const done = l.filter((it) => it.box.checked).length;
         badge.textContent = `${done}/${l.length}`;

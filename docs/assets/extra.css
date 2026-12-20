@@ -207,3 +207,9 @@ body.msm-has-timer .md-top { margin-top: calc(var(--msm-timer-h, 2.4rem) + .4rem
   background: var(--md-default-bg-color); border: 1px solid var(--md-default-fg-color--lighter);
 }
 .msm-notes__input:focus { outline: none; border-color: var(--md-typeset-a-color); }
+
+/* Account entry: fixed chip; its own Daily/Weekly content */
+.msm-chip--account .msm-chip__name { padding-right: .7rem; }
+.msm-account-only { display: none; }
+body.msm-view-account .msm-account-only { display: block; }
+body.msm-view-account .msm-char-only { display: none; }
