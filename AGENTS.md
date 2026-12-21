@@ -60,8 +60,8 @@ Posts live in `docs/posts/`. Account-wide items (not tied to one character)
 go in the checklist post inside `<div class="msm-account-only" markdown>`
 (character items are inside `<div class="msm-char-only" markdown>`). They
 show when the fixed **★ Account** entry in the character bar is selected
-(it can't be removed); ticks are saved under the `_account` id. Account items
-don't count towards the timer. One markdown file per post:
+(it can't be removed); ticks are saved under the `_account` id. Account dailies
+count towards the timer like a character's. One markdown file per post:
 
 ```markdown
 ---
@@ -107,15 +107,15 @@ Useful syntax (MkDocs Material):
   and a finish banner. Items are
   identified by their **bold** name, so renaming an item's bold text resets
   its saved tick/skip state.
-- Timer: a count-up Dailies stopwatch shared by all characters, under the
-  character bar (sticky, follows scrolling). ▶ Start / ■ Finish, × cancels.
-  Finish stays locked until every character has every non-skipped Daily item
-  ticked. With 2+ characters the row shows a chip per character (✓ when done,
-  otherwise how many are left; tap to switch) plus their **lap**: the time from
-  the previous character finishing (or the start) to their last Daily tick.
-  Runs this calendar month are kept in `localStorage["msm-timer:<page>"]`
-  (best = fastest, new month starts fresh); ⚙ Settings › Clear today's time
-  wipes today's runs.
+- Timer: a count-up Dailies stopwatch shared by ★ Account and all characters,
+  under the character bar (sticky, follows scrolling). ▶ Start / ■ Finish,
+  × cancels. Finish stays locked until ★ Account and every character have
+  every non-skipped Daily item ticked. The row shows a chip for each (✓ when
+  done, otherwise how many are left; tap to switch) plus their **lap**: the
+  time from the previous one finishing (or the start) to their last Daily tick.
+  Only the previous run is kept (**Last time**); a finish compares against it
+  and replaces it. ⚙ Settings › Clear last time forgets it. Saved in
+  `localStorage["msm-timer:<page>"]`.
 - Mode: a **Mode** setting (⚙ in the header) switches between *Tick when done*
   (start unticked) and *Assume done* (start ticked, untick what you missed).
   Saved in `localStorage["msm-mode"]`; each mode keeps its own state.

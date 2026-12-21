@@ -13,7 +13,7 @@ Everything worth clearing in **MapleStory M (Global)**, in two main groups: **Da
 Tick boxes as you go. They're saved in your browser and clear themselves when the reset rolls over.
 Tap a group title to fold it, or use **all** to tick the whole group.
 Prefer not to tick everything? Tap **⚙** at the top of the page and set **Mode** to *Assume done*: every box starts ticked and you untick only what you missed.
-Race yourself: hit **▶ Start** on the timer, **■ Finish** once every character's Daily boxes are ticked, and try to beat your best this month. Each character's chip shows their lap time.
+Race yourself: hit **▶ Start** on the timer, **■ Finish** once ★ Account and every character have their Daily boxes ticked, and try to beat your last time. Each chip shows that one's lap time.
 Things that aren't tied to one character (like events) are under **★ Account** in the character bar.
 Add your characters to track each one separately, and hit **⊘** on anything you don't do to grey it out.
 
