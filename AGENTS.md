@@ -109,7 +109,7 @@ Useful syntax (MkDocs Material):
   its saved tick/skip state.
 - Timer: a count-up Dailies stopwatch shared by ★ Account and all characters,
   under the character bar (sticky, follows scrolling). ▶ Start / ■ Finish,
-  × cancels. Finish stays locked until ★ Account and every character have
+  ❚❚ Pause / ▶ Resume, × cancels. Finish stays locked until ★ Account and every character have
   every non-skipped Daily item ticked. The row shows a chip for each (✓ when
   done, otherwise how many are left; tap to switch) plus their **lap**: the
   time from the previous one finishing (or the start) to their last Daily tick.

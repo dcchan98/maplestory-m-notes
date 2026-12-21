@@ -140,6 +140,16 @@ body.msm-has-timer .md-top { margin-top: calc(var(--msm-timer-h, 2.4rem) + .4rem
 .msm-timer__go.is-stop { background: #2e9d5b; }
 .msm-timer__go:hover { filter: brightness(1.08); }
 .msm-timer__go:disabled { cursor: not-allowed; background: var(--md-default-fg-color--lighter); filter: none; }
+.msm-timer__pause {
+  font: inherit; font-weight: 700; padding: .2rem .6rem; border-radius: 1rem; cursor: pointer;
+  color: var(--md-default-fg-color--light); background: none; border: 1px solid var(--md-default-fg-color--lighter);
+}
+.msm-timer__pause:hover { color: var(--md-typeset-a-color); border-color: var(--md-typeset-a-color); }
+.msm-timer__pause.is-resume { color: var(--md-primary-bg-color); background: var(--md-primary-fg-color); border-color: transparent; }
+.msm-timer.is-paused { border-color: #e0a800; border-style: dashed; }
+.msm-timer.is-paused .msm-timer__clock { animation: msm-blink 1.2s steps(2, start) infinite; }
+@keyframes msm-blink { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .msm-timer.is-paused .msm-timer__clock { animation: none; opacity: .6; } }
 .msm-timer__x { font-size: 1rem; line-height: 1; background: none; border: 0; cursor: pointer; color: var(--md-default-fg-color--light); }
 .msm-timer__x:hover { color: #d9534f; }
 .msm-timer__spacer { flex: 1; }

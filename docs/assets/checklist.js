@@ -19,7 +19,8 @@
 //   every non-skipped Daily item ticked. Laps: each one's time is noted when
 //   their last Daily box is ticked and shown on their chip. Only the previous
 //   run is kept ("Last time"); a finish compares against it, then replaces it.
-//   Settings can clear it. A running timer survives reloads. Runs under 5 s
+//   Settings can clear it. ❚❚ Pause freezes the clock until ▶ Resume.
+//   A running (or paused) timer survives reloads. Runs under 5 s
 //   aren't recorded. Saved in localStorage["msm-timer:<page>"].
 // Account: a fixed "★ Account" entry in the character bar (can't be removed).
 //   Selecting it shows <div class="msm-account-only"> content instead of
@@ -329,7 +330,9 @@
       t.laps = t.laps || {};
       return t;
     };
-    const saveTimer = (t) => store.set(timerKey(), { start: t.start, laps: t.laps, prev: t.prev || null });
+    const saveTimer = (t) => store.set(timerKey(), { start: t.start, pausedAt: t.pausedAt || null, laps: t.laps, prev: t.prev || null });
+    // Time on the clock: frozen at pausedAt while paused.
+    const elapsed = (t) => (t.pausedAt || Date.now()) - t.start;
     const fmt = (ms) => {
       const sec = Math.max(0, Math.floor(ms / 1000));
       const hh = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
@@ -364,7 +367,7 @@
       if (typeof t.start !== "number") return;
       let changed = false;
       dailyByChar().forEach((c) => {
-        if (!c.left && t.laps[c.id] == null) { t.laps[c.id] = Date.now() - t.start; changed = true; }
+        if (!c.left && t.laps[c.id] == null) { t.laps[c.id] = elapsed(t); changed = true; }
         else if (c.left && t.laps[c.id] != null) { delete t.laps[c.id]; changed = true; }
       });
       if (changed) saveTimer(t);
@@ -380,8 +383,10 @@
       const t = loadTimer();
       updateLaps(t);
       const running = typeof t.start === "number";
-      const clock = h("span", { class: "msm-timer__clock" }, fmt(running ? Date.now() - t.start : 0));
-      timerEl.classList.toggle("is-running", running);
+      const paused = running && !!t.pausedAt;
+      const clock = h("span", { class: "msm-timer__clock" }, fmt(running ? elapsed(t) : 0));
+      timerEl.classList.toggle("is-running", running && !paused);
+      timerEl.classList.toggle("is-paused", paused);
       timerEl.replaceChildren(...[
         h("span", { class: "msm-timer__icon", "aria-hidden": "true" }, "⏱"),
         h("span", { class: "msm-timer__label", title: "Times the Daily section for ★ Account and every character" },
@@ -398,6 +403,8 @@
               return b;
             })()
           : h("button", { type: "button", class: "msm-timer__go", on: { click: startTimer } }, "▶ Start"),
+        running ? h("button", { type: "button", class: "msm-timer__pause" + (paused ? " is-resume" : ""),
+          title: paused ? "Resume the clock" : "Pause the clock", on: { click: togglePause } }, paused ? "▶ Resume" : "❚❚ Pause") : null,
         running ? h("button", { type: "button", class: "msm-timer__x", title: "Cancel this run", "aria-label": "Cancel this run", on: { click: cancelTimer } }, "×") : null,
         charProgress(t, running),
         h("span", { class: "msm-timer__spacer" }),
@@ -405,7 +412,7 @@
         h("span", { class: "msm-timer__best", title: t.prev && t.prev.at ? "Finished " + new Date(t.prev.at).toLocaleString() : "" },
           "Last time ", h("strong", {}, t.prev ? fmt(t.prev.ms) : "—")),
       ].filter((x) => x != null));
-      timerEl._clock = running ? () => { clock.textContent = fmt(Date.now() - t.start); } : null;
+      timerEl._clock = running && !paused ? () => { clock.textContent = fmt(elapsed(t)); } : null;
     }
     // One chip per character: ✓ when their dailies are done, otherwise what's left; with
     // their lap time during a run (and after it, from the last run). Tap to switch.
@@ -430,6 +437,7 @@
     function startTimer() {
       const t = loadTimer();
       t.start = Date.now();
+      t.pausedAt = null;
       t.laps = {};
       timerFlash = "";
       saveTimer(t);
@@ -438,12 +446,13 @@
     function finishTimer() {
       const t = loadTimer();
       if (typeof t.start !== "number" || dailyLeft() > 0) return;
-      const ms = Date.now() - t.start;
+      const ms = elapsed(t);
       if (ms < 5000) { timerFlash = "Too quick to count"; return cancelTimer(true); } // e.g. Start then Finish by accident
       updateLaps(t);
       const before = t.prev ? t.prev.ms : null;
       t.prev = { ms, laps: t.laps, at: Date.now() };
       t.start = null;
+      t.pausedAt = null;
       t.laps = {};
       saveTimer(t);
       const diff = before == null ? 0 : Math.floor(ms / 1000) - Math.floor(before / 1000);
@@ -453,9 +462,20 @@
       renderTimer();
       if (faster) timerEl.classList.remove("pop"), void timerEl.offsetWidth, timerEl.classList.add("pop");
     }
+    // Pause freezes the clock; resume shifts the start forward by the paused time,
+    // so laps (stored as time on the clock) stay correct.
+    function togglePause() {
+      const t = loadTimer();
+      if (typeof t.start !== "number") return;
+      if (t.pausedAt) { t.start += Date.now() - t.pausedAt; t.pausedAt = null; }
+      else t.pausedAt = Date.now();
+      saveTimer(t);
+      renderTimer();
+    }
     function cancelTimer(keepFlash) {
       const t = loadTimer();
       t.start = null;
+      t.pausedAt = null;
       t.laps = {};
       if (keepFlash !== true) timerFlash = "";
       saveTimer(t);
@@ -466,7 +486,7 @@
       const t = loadTimer();
       if (!t.prev && typeof t.start !== "number") return alert("No last time to clear.");
       if (!confirm("Clear the last Dailies time?")) return;
-      t.prev = null; t.start = null; t.laps = {};
+      t.prev = null; t.start = null; t.pausedAt = null; t.laps = {};
       timerFlash = "";
       saveTimer(t);
       refresh();
