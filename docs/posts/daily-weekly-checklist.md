@@ -28,16 +28,6 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
 
 ## Daily
 
-???+ success "Quick tasks"
-
-    Sweep needs Maple M Membership with the character set as a Perk Character.
-
-    - [ ] **Sweep Daily Dungeon**: 3 free tickets <small>(up to 10 tickets at once)</small>
-    - [ ] **Sweep Elite Dungeon**: Enhancement Powder + gear
-    - [ ] **Sweep Dimension Invasion**: 3 free entries <small>(don't stack)</small>
-    - [ ] **Sweep Daily Quests** <small>(Symbols)</small>
-    - [ ] **Take AB** <small>(Auto Battle)</small>
-
 ???+ info "Guild"
 
     - [ ] **Immortal Guild Dungeon**: 2 entries <small>(open 00:00–23:55)</small>
@@ -63,11 +53,22 @@ Add your characters to track each one separately, and hit **⊘** on anything yo
     - [ ] **Crimson Queen** <small>(1/day)</small>
     - [ ] **Vellum** <small>(1/day)</small>
 
+???+ success "Quick tasks"
+
+    Sweep needs Maple M Membership with the character set as a Perk Character.
+
+    - [ ] **Sweep Daily Dungeon**: 3 free tickets <small>(up to 10 tickets at once)</small>
+    - [ ] **Sweep Elite Dungeon**: Enhancement Powder + gear
+    - [ ] **Sweep Dimension Invasion**: 3 free entries <small>(don't stack)</small>
+    - [ ] **Sweep Daily Quests** <small>(Symbols)</small>
+    - [ ] **Take AB** <small>(Auto Battle)</small>
+
 ???+ note "Collection"
 
     - [ ] **Collect mail and rewards**
     - [ ] **Open expiring rewards**
     - [ ] **Collect AB**
+    - [ ] **Collect EXP from dailies**
 
 ## Weekly
 
